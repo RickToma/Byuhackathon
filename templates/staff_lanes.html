@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block body %}
+<p class="muted"><a href="/staff">← Calendar</a></p>
+<h1>Lane pool holds</h1>
+<p class="muted">Lane pool: up to 18 lanes; overlapping rows consume capacity.</p>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Start</th>
+      <th>End</th>
+      <th>Lanes</th>
+      <th>Label / request</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for b in bookings %}
+      <tr>
+        <td>{{ b.start_iso }}</td>
+        <td>{{ b.end_iso }}</td>
+        <td>{{ b.lanes }}</td>
+        <td>
+          {{ b.label or '—' }}
+          {% if b.reservation_request_id %}
+            <div class="small"><a href="/staff/request/{{ b.reservation_request_id }}">Request #{{ b.reservation_request_id }}</a></div>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    {% if not bookings %}
+      <tr><td colspan="4" class="muted">No lane rows yet.</td></tr>
+    {% endif %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block body %}
+<p class="muted"><a href="/staff">← Calendar</a></p>
+<h1>Request #{{ rec.id }}</h1>
+
+<section class="card">
+  <h2>Quote snapshot</h2>
+  <div class="quote {% if rec.quote_json.ok %}ok{% else %}warn{% endif %}">
+    <p class="big">{{ rec.quote_json.total_display }} · {{ rec.quote_json.pricing_mode }}</p>
+    <p>{{ rec.quote_json.rate_description }}</p>
+    <ul>
+      {% for w in rec.quote_json.warnings %}<li class="warn">{{ w }}</li>{% endfor %}
+      {% for b in rec.quote_json.blockers %}<li class="bad">{{ b }}</li>{% endfor %}
+    </ul>
+  </div>
+  <form method="post" action="/staff/request/{{ rec.id }}/recompute" class="inline-form">
+    <button class="btn ghost" type="submit">Recompute pricing</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Paste customer email (AI extract)</h2>
+  {% if has_openai %}
+    <p class="muted small">Uses OpenAI with your server key to fill fields below. Always verify.</p>
+  {% else %}
+    <p class="muted small">Set <code>OPENAI_API_KEY</code> to enable extraction; otherwise paste into fields manually.</p>
+  {% endif %}
+  <form method="post" action="/staff/request/{{ rec.id }}/parse-email" class="form">
+    <label>
+      Raw email / thread
+      <textarea name="raw_email" rows="8" placeholder="Paste the guest email here…">{{ rec.raw_email or '' }}</textarea>
+    </label>
+    <button class="btn" type="submit">Extract &amp; merge</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Edit &amp; status</h2>
+  <form method="post" action="/staff/request/{{ rec.id }}/save" class="form">
+    <div class="grid2">
+      <label>Name <input name="customer_name" value="{{ rec.customer_name }}" required /></label>
+      <label>Email <input name="email" value="{{ rec.email }}" required /></label>
+      <label>Phone <input name="phone" value="{{ rec.phone or '' }}" /></label>
+      <label>Party size <input name="party_size" type="number" value="{{ rec.party_size }}" required /></label>
+      <label>Lanes override <input name="lanes_requested" value="{{ rec.lanes_requested or '' }}" /></label>
+      <label>Timezone
+        <select name="timezone">
+          {% for tz in ['America/Denver','America/Los_Angeles','America/Chicago','America/New_York'] %}
+            <option value="{{ tz }}" {% if rec.timezone == tz %}selected{% endif %}>{{ tz }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Start (ISO) <input name="start_iso" value="{{ rec.start_iso }}" required /></label>
+      <label>End (ISO) <input name="end_iso" value="{{ rec.end_iso }}" required /></label>
+    </div>
+    <div class="checks">
+      <label class="inline"><input type="checkbox" name="force_monday_fhe" value="on" {% if rec.force_monday_fhe %}checked{% endif %} /> Monday FHE pricing flag</label>
+      <label class="inline"><input type="checkbox" name="outside_regular_hours" value="on" {% if rec.outside_regular_hours %}checked{% endif %} /> Outside-hours $75 fee</label>
+    </div>
+    <label>Internal notes <textarea name="notes" rows="3">{{ rec.notes or '' }}</textarea></label>
+    <label>Status
+      <select name="status">
+        {% for s in ['pending','quoted','confirmed','declined','archive'] %}
+          <option value="{{ s }}" {% if rec.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Reply draft (copy into email)
+      <textarea name="staff_reply_draft" rows="14">{{ reply_draft }}</textarea>
+    </label>
+    <button class="btn primary" type="submit">Save</button>
+  </form>
+  {% set mail_q = 'subject=' ~ ('Reservation request #' ~ rec.id)|urlencode ~ '&body=' ~ reply_draft|urlencode %}
+  <p><a class="btn" href="mailto:{{ rec.email }}?{{ mail_q }}">Open mailto to guest</a></p>
+</section>
+
+<section class="card staff-detail-danger">
+  <h2>Danger zone</h2>
+  <p class="muted small">Deletes this reservation row and frees its lane-booking slots in this app.</p>
+  <form method="post" action="/staff/request/{{ rec.id }}/delete" onsubmit="return confirm('Permanently delete reservation #{{ rec.id }}?');">
+    <input type="hidden" name="return_month" value="" />
+    <button type="submit" class="btn staff-detail-delete">Delete reservation</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page-staff-login">
+  <section class="staff-login-shell card" aria-labelledby="staff-login-title">
+    <header class="staff-login-banner">
+      <p class="staff-login-kicker">BYU Bowling</p>
+      <h1 id="staff-login-title">Admin sign-in</h1>
+      <p class="staff-login-sub">Desk queue, lanes, and tools. Guests use <a href="/">Booking</a>.</p>
+    </header>
+
+    {% if request.query_params.get('err') %}
+      <div class="staff-login-alert" role="alert">
+        That password doesn’t match. Try again, or confirm <code class="staff-login-code">STAFF_PASSWORD</code> with your deployment.
+      </div>
+    {% endif %}
+
+    <form method="post" action="/staff/login" class="staff-login-form">
+      <label class="staff-login-label" for="staff-password">Password</label>
+      <input
+        id="staff-password"
+        class="staff-login-input"
+        type="password"
+        name="password"
+        required
+        autocomplete="current-password"
+        autocapitalize="off"
+        spellcheck="false"
+        autofocus
+        placeholder="Enter staff password"
+        aria-invalid="{% if request.query_params.get('err') %}true{% else %}false{% endif %}"
+      />
+      <button class="btn primary staff-login-submit" type="submit">Continue to dashboard</button>
+    </form>
+
+    <details class="staff-login-hints">
+      <summary>Development / demo</summary>
+      <p class="muted small">
+        Local default password is <code class="staff-login-code">bowling-demo</code> unless overridden by environment variable <code class="staff-login-code">STAFF_PASSWORD</code>.
+      </p>
+    </details>
+  </section>
+</div>
+{% endblock %}

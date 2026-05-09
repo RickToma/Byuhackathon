@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title }} · BYU Bowling &amp; Games Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap row spread align-center">
+      <div>
+        <a class="brand" href="https://bowling.byu.edu/">BYU Bowling &amp; Games Center</a>
+        <span class="subtitle">Wilkinson Student Center · Online reservation assistant</span>
+      </div>
+      <nav class="nav row align-center">
+        <a href="https://bowling.byu.edu/" class="btn primary">Back to BYU Bowling</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% block body %}{% endblock %}
+  </main>
+  <footer class="foot">
+    Figures follow public party-reservation information from bowling.byu.edu. Official bookings are confirmed by staff (byubowling@byu.edu).
+  </footer>
+</body>
+</html>

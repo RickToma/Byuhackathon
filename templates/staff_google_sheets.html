@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="row spread align-center">
+  <h1>Google Sheets sync</h1>
+  <div class="row">
+    <a class="btn" href="/staff">Back to calendar</a>
+  </div>
+</div>
+
+<section class="card">
+  <h3>Brand new spreadsheet setup</h3>
+  <p class="muted">
+    This creates a new Google Sheet with columns:
+    <strong>Date | Time | Lane | Status | Name | Party Size</strong>
+    and then syncs all current lane holds.
+  </p>
+  <p class="small muted">
+    Required env vars:
+    <code>GOOGLE_SERVICE_ACCOUNT_JSON</code> (or <code>GOOGLE_SERVICE_ACCOUNT_FILE</code>).
+  </p>
+  <form method="post" action="/staff/google-sheets/create">
+    <button class="btn primary" type="submit">Create brand-new Google Sheet</button>
+  </form>
+</section>
+
+<section class="card">
+  <h3>Current connection</h3>
+  {% if configured %}
+    <p><strong>Sheet ID:</strong> <code>{{ sheet_id }}</code></p>
+    <p><a href="{{ sheet_url }}" target="_blank" rel="noopener">Open Google Sheet</a></p>
+    <form method="post" action="/staff/google-sheets/sync">
+      <button class="btn" type="submit">Sync latest reservations now</button>
+    </form>
+  {% else %}
+    <p class="muted">No spreadsheet configured yet.</p>
+  {% endif %}
+</section>
+
+{% if message %}
+  <section class="card"><p>{{ message }}</p></section>
+{% endif %}
+{% if error %}
+  <section class="card"><p style="color:#b91c1c;">{{ error }}</p></section>
+{% endif %}
+{% endblock %}

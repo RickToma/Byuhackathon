@@ -1,0 +1,1649 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page-reserve">
+<section class="reserve-panel card hidden" id="confirmedPanel">
+  <span class="reserve-step-label">Reservation confirmed</span>
+  <h2 class="reserve-heading">Your reservation is confirmed</h2>
+  <p class="small" id="confirmedLead"></p>
+  <p class="small" id="confirmedEmailSentLine" hidden></p>
+  <div class="quote ok">
+    <h3 id="confirmedId"></h3>
+    <p id="confirmedDate"></p>
+    <p id="confirmedTime"></p>
+    <p id="confirmedWho"></p>
+    <p id="confirmedLanes"></p>
+    <p id="confirmedPrice"></p>
+    <p id="confirmedEmailStatus" class="muted small"></p>
+  </div>
+  <p class="row">
+    <a class="btn btn-unified" href="https://bowling.byu.edu/">Go to BYU Bowling Home</a>
+    <a class="btn btn-unified" href="/">Start Another Reservation</a>
+  </p>
+</section>
+
+<div id="reservationFlow">
+<section class="reserve-hero">
+  <h1>Reserve your lanes</h1>
+  <div class="reserve-tabs" role="tablist" aria-label="Reservation navigation">
+    <a class="reserve-tab is-active" href="/" aria-current="page">Booking</a>
+    <a class="reserve-tab" href="/staff/login">Admin</a>
+  </div>
+  <p class="reserve-lead">
+    Pick how many lanes you need, choose a slot on the calendar, then send your details. After you confirm, you can pay securely with a card to complete your reservation—pricing follows BYU Bowling’s published tiers.
+  </p>
+</section>
+
+<div class="reserve-layout">
+<div class="reserve-main">
+
+<section class="reserve-panel card reserve-step is-expanded" id="stepLanesWrap" data-step="1">
+  <div class="reserve-step-head">
+    <div class="reserve-step-head-text">
+      <span class="reserve-step-badge">1</span>
+      <div>
+        <h2 class="reserve-heading reserve-step-heading-inline">Lanes &amp; duration</h2>
+        <p class="reserve-step-summary muted small" id="stepLanesSummaryLine" hidden></p>
+      </div>
+    </div>
+    <button type="button" class="reserve-step-edit" id="editStepLanes" hidden>Edit</button>
+  </div>
+  <div class="reserve-step-body" id="stepLanesBody">
+    <div class="grid2 reserve-fields">
+      <label class="field-minimal">
+        <span class="field-title">Lanes</span>
+        <span class="field-hint">Up to 6 people per lane</span>
+        <select id="laneCount" class="lane-count-select" required>
+          {% for n in range(1, 16) %}
+          <option value="{{ n }}"{% if n == 3 %} selected{% endif %}>{{ n }} lane{% if n != 1 %}s{% endif %} · Max {{ n * 6 }} people</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field-minimal">
+        <span class="field-title">Length</span>
+        <span class="field-hint">Whole hours only</span>
+        <select id="durationHours">
+          <option value="1">1 hour</option>
+          <option value="2" selected>2 hours</option>
+          <option value="3">3 hours</option>
+          <option value="4">4 hours</option>
+        </select>
+      </label>
+    </div>
+    <button type="button" class="btn primary btn-pill btn-lg" id="stepLanesContinue">Continue</button>
+  </div>
+</section>
+
+<section class="reserve-panel card reserve-step" id="stepCalendarWrap" data-step="2">
+  <div class="reserve-step-head">
+    <div class="reserve-step-head-text">
+      <span class="reserve-step-badge">2</span>
+      <div>
+        <h2 class="reserve-heading reserve-step-heading-inline">Date &amp; time</h2>
+        <p class="reserve-step-summary muted small" id="stepCalendarSummaryLine" hidden></p>
+      </div>
+    </div>
+    <button type="button" class="reserve-step-edit" id="editStepCalendar" hidden>Edit</button>
+  </div>
+  <div class="reserve-step-body" id="stepCalendarBody">
+    <p class="muted small reserve-summary-bar">
+      <span class="summary-pill"><strong id="summaryLanes">—</strong> lanes</span>
+      <span class="summary-pill" id="summaryDuration">—</span>
+    </p>
+    <div class="calendar-toolbar">
+      <button class="btn btn-icon" type="button" id="prevMonthBtn" aria-label="Previous month">←</button>
+      <strong class="calendar-title" id="monthLabel"></strong>
+      <button class="btn btn-icon" type="button" id="nextMonthBtn" aria-label="Next month">→</button>
+    </div>
+    <div id="calendarGrid" class="calendar-grid reserve-calendar"></div>
+
+    <p id="selectedDayLabel" class="muted small reserve-selected-day">Select a date above.</p>
+    <p class="small muted" id="estimateDayRateLine"></p>
+    <p class="muted small">All options below are <strong>start times</strong>.</p>
+    <div id="slotList" class="slot-list reserve-slots"></div>
+  </div>
+</section>
+
+<section class="reserve-panel card reserve-step" id="stepDetailsWrap" data-step="3">
+  <div class="reserve-step-head">
+    <div class="reserve-step-head-text">
+      <span class="reserve-step-badge">3</span>
+      <div>
+        <h2 class="reserve-heading reserve-step-heading-inline">Your details</h2>
+        <p class="reserve-step-summary muted small" id="stepDetailsSummaryLine" hidden></p>
+      </div>
+    </div>
+    <button type="button" class="reserve-step-edit" id="editStepDetails" hidden>Edit</button>
+  </div>
+  <div class="reserve-step-body" id="stepDetailsBody">
+    <form class="form" method="post" action="/submit" id="detailsForm" novalidate>
+      <input type="hidden" name="party_size" id="partySizeHidden" value="18" />
+      <input type="hidden" name="lanes_requested" id="lanesRequestedHidden" value="3" />
+      <input type="hidden" name="timezone" value="America/Denver" />
+      <input type="hidden" name="start_local" id="startLocalHidden" value="" />
+      <input type="hidden" name="end_local" id="endLocalHidden" value="" />
+      <p class="muted small reserve-contact-hint" id="contactFieldsHint">
+        <strong>Full name</strong>, <strong>email</strong>, and <strong>phone number</strong> are required so staff can confirm your reservation.
+      </p>
+      <div class="grid2 reserve-fields">
+        <label class="field-minimal">
+          <span class="field-title">Full name</span>
+          <input name="customer_name" required autocomplete="name" aria-describedby="contactFieldsHint" />
+        </label>
+        <label class="field-minimal">
+          <span class="field-title">Email</span>
+          <input type="email" name="email" required autocomplete="email" aria-describedby="contactFieldsHint" />
+        </label>
+        <label class="field-minimal field-span-2">
+          <span class="field-title">Phone</span>
+          <input type="tel" name="phone" required autocomplete="tel" placeholder="8015550100" aria-describedby="contactFieldsHint" />
+        </label>
+      </div>
+
+      <p class="muted small reserve-disclaimer">
+        Official confirmation comes from BYU Bowling staff (<a href="mailto:byubowling@byu.edu">byubowling@byu.edu</a>).
+      </p>
+    </form>
+  </div>
+</section>
+
+</div>
+
+<aside class="reserve-aside reserve-pricing-aside" aria-label="Facility hours and BYU Bowling pricing reference">
+  <div class="reserve-aside-stack">
+  <div class="reserve-panel card reserve-hours-panel">
+    <p class="reserve-hours-kicker">When we’re open</p>
+    <h2 class="reserve-heading reserve-hours-title">Facility hours</h2>
+    <p class="muted small reserve-hours-lead">
+      Online reservations follow these general center hours (Mountain Time, same as the calendar below).
+    </p>
+    <dl class="reserve-hours-dl">
+      <div><dt>Monday – Friday</dt><dd>12 PM – 8 PM</dd></div>
+      <div><dt>Saturday</dt><dd>11 AM – 8 PM</dd></div>
+      <div><dt>Sunday</dt><dd class="reserve-hours-closed">Closed</dd></div>
+    </dl>
+    <p class="muted small reserve-hours-footnote">
+      Monday evenings may show special group windows in the slot picker. Last start time depends on how long you book.
+    </p>
+  </div>
+  <div class="reserve-panel card reserve-pricing-panel">
+    <p class="reserve-pricing-kicker">BYU Bowling</p>
+    <h2 class="reserve-heading reserve-pricing-title">Published rates</h2>
+    <p class="muted small reserve-pricing-note">
+      Walk-in reference pricing. Your online reservation uses <strong>lane-hour</strong> tiers—the live estimate below reflects that.
+    </p>
+
+    <div class="reserve-pricing-blocks">
+      <section class="reserve-pricing-block" aria-labelledby="price-ref-mon-thu">
+        <h3 class="reserve-pricing-block-title" id="price-ref-mon-thu">Pay per game · Mon–Thu</h3>
+        <table class="reserve-price-ref-table">
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">Before 5 PM</th>
+              <th scope="col">After 5 PM</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Non-BYU</th><td>$4.50</td><td>$5.00</td></tr>
+            <tr><th scope="row">Juniors</th><td>$4.00</td><td>$4.50</td></tr>
+            <tr><th scope="row">BYU student &amp; faculty</th><td>$4.00</td><td>$4.50</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="reserve-pricing-block" aria-labelledby="price-ref-fri-sat">
+        <h3 class="reserve-pricing-block-title" id="price-ref-fri-sat">Pay per game · Fri–Sat &amp; holidays</h3>
+        <table class="reserve-price-ref-table">
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">Before 5 PM</th>
+              <th scope="col">After 5 PM</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Non-BYU</th><td>$5.50</td><td>$6.00</td></tr>
+            <tr><th scope="row">Juniors</th><td>$5.00</td><td>$5.50</td></tr>
+            <tr><th scope="row">BYU student &amp; faculty</th><td>$5.00</td><td>$5.50</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="reserve-pricing-block" aria-labelledby="price-ref-hourly">
+        <h3 class="reserve-pricing-block-title" id="price-ref-hourly">Pay per hour <span class="reserve-pricing-inline-note">(Mon–Sat before 6 PM)</span></h3>
+        <p class="reserve-pricing-per-person muted small">Per person</p>
+        <dl class="reserve-pricing-dl">
+          <div><dt>1st hour</dt><dd>$9.00</dd></div>
+          <div><dt>Extra hours</dt><dd>$4.50</dd></div>
+        </dl>
+      </section>
+
+      <section class="reserve-pricing-block" aria-labelledby="price-ref-shoes">
+        <h3 class="reserve-pricing-block-title" id="price-ref-shoes">Shoes &amp; socks</h3>
+        <dl class="reserve-pricing-dl">
+          <div><dt>Adult shoes</dt><dd>$4.00</dd></div>
+          <div><dt>Junior shoes <span class="reserve-pricing-inline-note">(12 &amp; under)</span></dt><dd>$3.00</dd></div>
+          <div><dt>Socks</dt><dd>$3.00</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <p class="reserve-pricing-footer muted small">
+      Confirm current hours and pricing at <a href="https://bowling.byu.edu/" rel="noopener noreferrer">bowling.byu.edu</a>.
+    </p>
+  </div>
+  </div>
+</aside>
+
+</div>
+
+<div class="reserve-estimate-dock hidden" id="reserveEstimateDock" aria-hidden="true">
+  <div class="reserve-estimate-dock-inner">
+  <div class="reserve-live-estimate card inner reserve-live-estimate--dock" id="liveEstimateCard">
+    <div class="reserve-dock-compact">
+      <div class="reserve-dock-total-row">
+        <div class="reserve-dock-total-label-col">
+          <span class="reserve-dock-total-label">Estimated total</span>
+          <span class="muted small reserve-dock-planning-note">Planning only · rates vary by day &amp; lanes</span>
+        </div>
+        <strong class="reserve-dock-total-amount" id="estimateTotal">$—</strong>
+      </div>
+      <div id="pricingErrors" class="small reserve-dock-errors" style="color:#b42318;"></div>
+      <div id="bookingActionBlock" class="reserve-dock-booking-actions">
+        <button class="btn primary btn-pill reserve-confirm-btn reserve-dock-confirm-btn" type="button" id="confirmReservationBtn" disabled>
+          Review Payment
+        </button>
+        <p class="small muted reserve-dock-hint" id="confirmHint">Select a date/time and complete your contact details to confirm.</p>
+      </div>
+      <div id="paymentPanel" class="reserve-payment-panel hidden" aria-live="polite">
+      <div class="reserve-payment-shell">
+        <div class="reserve-payment-head">
+          <span class="reserve-payment-step">Next step</span>
+          <h3 class="reserve-payment-heading">Payment</h3>
+          {% if stripe_checkout_enabled %}
+          <p class="reserve-payment-lead muted small">Review your summary, then continue to secure card checkout. Your reservation is saved after payment completes.</p>
+          {% else %}
+          <p class="reserve-payment-lead muted small">Review your summary, then submit your reservation request for staff confirmation.</p>
+          {% endif %}
+        </div>
+
+        <div class="reserve-payment-quote-block">
+          <div class="reserve-payment-summary-box" role="region" aria-label="Booking summary">
+            <div id="paymentSummary"></div>
+            <details class="reserve-dock-breakdown reserve-payment-breakdown">
+              <summary class="reserve-dock-breakdown-summary">How this estimate is built</summary>
+              <div class="reserve-dock-breakdown-body">
+                <p class="small muted reserve-dock-prompt" id="estimateDayPrompt">Pick a date to load the hourly rate.</p>
+                <p class="reserve-live-line reserve-live-line--dock"><span>Hourly rate</span> <strong id="estimateHourly">$— / lane</strong></p>
+                <p class="reserve-live-line reserve-live-line--dock"><span>Lanes / duration</span> <strong id="estimateInputs">3 × 2</strong></p>
+                <p class="reserve-live-line reserve-live-line--dock"><span>Base rate</span> <strong id="estimateBase">$—</strong></p>
+                <p class="reserve-live-line reserve-live-line--dock"><span>Outside-hours fee</span> <strong id="estimateOutsideFee">$0</strong></p>
+                <p class="small muted reserve-dock-shoes-note" id="estimateShoesNote">Shoes included in reservation price.</p>
+                <div class="reserve-estimate-warning reserve-estimate-warning--dock" role="note" aria-label="Pricing warning">
+                  <p class="small"><strong>Note:</strong> Per-lane pricing varies by time and lane count.</p>
+                  <p class="small">Monday FHE windows may use special rates.</p>
+                  <p class="small">Arrive early for shoes and check-in.</p>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        {% if stripe_checkout_enabled %}
+        <div id="payStripeFields" class="reserve-pay-stripe reserve-payment-follow">
+          <div class="reserve-pay-stripe-banner">
+            <div class="reserve-pay-stripe-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" ry="2"/><path d="M7 11V8a5 5 0 0 1 10 0v3"/></svg>
+            </div>
+            <div>
+              <p class="reserve-pay-stripe-title">Secure checkout</p>
+              <p class="reserve-pay-stripe-copy small">You’ll open Stripe’s encrypted page (demo/test keys). After paying, you land back here with your confirmed reservation details.</p>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div id="payDeskFields" class="reserve-pay-desk reserve-payment-follow">
+          <label class="reserve-payment-ack">
+            <input type="checkbox" id="payDeskAcknowledge" />
+            <span>I confirm the reservation details above are correct.</span>
+          </label>
+        </div>
+        <div id="payStripeFields" class="reserve-pay-stripe reserve-payment-follow hidden" aria-hidden="true"></div>
+        {% endif %}
+
+        <div class="reserve-payment-actions">
+          <button type="button" class="btn primary btn-pill btn-lg reserve-confirm-btn reserve-payment-primary-btn" id="paymentPrimaryBtn" disabled>
+            Complete reservation
+          </button>
+          <button type="button" class="btn btn-pill btn-lg reserve-confirm-btn reserve-payment-back" id="backFromPaymentBtn">← Back to details</button>
+          <p class="reserve-payment-hint muted small" id="paymentHint"></p>
+        </div>
+      </div>
+    </div>
+    <p class="small muted reserve-dock-submit-status" id="submitStatus" aria-live="polite"></p>
+    </div>
+  </div>
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+(function(){
+  const PER_LANE = 6;
+  function escapeHtml(str){
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function lanesReservedLabel(n){
+    var x = parseInt(String(n), 10);
+    if (!isNaN(x) && x >= 1) return x === 1 ? '1 lane' : x + ' lanes';
+    return String(n == null || n === '' ? '' : n);
+  }
+  const stripeCheckoutEnabled = {{ stripe_checkout_enabled | tojson }};
+  const EMAILJS_SERVICE_ID = {{ emailjs_service_id | tojson }};
+  const EMAILJS_TEMPLATE_ID = {{ emailjs_template_id | tojson }};
+  const EMAILJS_PUBLIC_KEY = {{ emailjs_public_key | tojson }};
+  const reservationFlow = document.getElementById('reservationFlow');
+  const reserveEstimateDock = document.getElementById('reserveEstimateDock');
+
+  const stepLanesWrap = document.getElementById('stepLanesWrap');
+  const stepCalendarWrap = document.getElementById('stepCalendarWrap');
+  const stepDetailsWrap = document.getElementById('stepDetailsWrap');
+  const stepLanesContinue = document.getElementById('stepLanesContinue');
+  const stepLanesSummaryLine = document.getElementById('stepLanesSummaryLine');
+  const stepCalendarSummaryLine = document.getElementById('stepCalendarSummaryLine');
+  const stepDetailsSummaryLine = document.getElementById('stepDetailsSummaryLine');
+  const editStepLanes = document.getElementById('editStepLanes');
+  const editStepCalendar = document.getElementById('editStepCalendar');
+  const editStepDetails = document.getElementById('editStepDetails');
+
+  const laneCount = document.getElementById('laneCount');
+  const durationHours = document.getElementById('durationHours');
+  const summaryLanes = document.getElementById('summaryLanes');
+  const summaryDuration = document.getElementById('summaryDuration');
+  const monthLabel = document.getElementById('monthLabel');
+  const calendarGrid = document.getElementById('calendarGrid');
+  const slotList = document.getElementById('slotList');
+  const selectedDayLabel = document.getElementById('selectedDayLabel');
+  const detailsForm = document.getElementById('detailsForm');
+  const partySizeHidden = document.getElementById('partySizeHidden');
+  const lanesRequestedHidden = document.getElementById('lanesRequestedHidden');
+  const startInput = document.getElementById('startLocalHidden');
+  const endInput = document.getElementById('endLocalHidden');
+  const estimateDayPrompt = document.getElementById('estimateDayPrompt');
+  const estimateHourly = document.getElementById('estimateHourly');
+  const estimateBase = document.getElementById('estimateBase');
+  const estimateOutsideFee = document.getElementById('estimateOutsideFee');
+  const estimateInputs = document.getElementById('estimateInputs');
+  const estimateTotal = document.getElementById('estimateTotal');
+  const estimateDayRateLine = document.getElementById('estimateDayRateLine');
+  const pricingErrors = document.getElementById('pricingErrors');
+  const confirmReservationBtn = document.getElementById('confirmReservationBtn');
+  const confirmHint = document.getElementById('confirmHint');
+  const bookingActionBlock = document.getElementById('bookingActionBlock');
+  const paymentPanel = document.getElementById('paymentPanel');
+  const paymentSummary = document.getElementById('paymentSummary');
+  const payDeskFields = document.getElementById('payDeskFields');
+  const payStripeFields = document.getElementById('payStripeFields');
+  const payDeskAcknowledge = document.getElementById('payDeskAcknowledge');
+  const paymentPrimaryBtn = document.getElementById('paymentPrimaryBtn');
+  const backFromPaymentBtn = document.getElementById('backFromPaymentBtn');
+  const paymentHint = document.getElementById('paymentHint');
+  const submitStatus = document.getElementById('submitStatus');
+  const confirmedPanel = document.getElementById('confirmedPanel');
+  const confirmedLead = document.getElementById('confirmedLead');
+  const confirmedId = document.getElementById('confirmedId');
+  const confirmedDate = document.getElementById('confirmedDate');
+  const confirmedTime = document.getElementById('confirmedTime');
+  const confirmedWho = document.getElementById('confirmedWho');
+  const confirmedLanes = document.getElementById('confirmedLanes');
+  const confirmedPrice = document.getElementById('confirmedPrice');
+  const confirmedEmailSentLine = document.getElementById('confirmedEmailSentLine');
+  const confirmedEmailStatus = document.getElementById('confirmedEmailStatus');
+  const nameInput = detailsForm.querySelector('input[name="customer_name"]');
+  const emailInput = detailsForm.querySelector('input[name="email"]');
+  const phoneInput = detailsForm.querySelector('input[name="phone"]');
+
+  function lanesDurationSummaryText(){
+    var lc = laneCount.value;
+    return lc + ' lane' + (lc === '1' ? '' : 's') + ' · ' + durationHours.options[durationHours.selectedIndex].text;
+  }
+
+  function updateStep1SummaryLine(){
+    if (stepLanesSummaryLine) stepLanesSummaryLine.textContent = lanesDurationSummaryText();
+  }
+
+  function updateStep2SummaryLine(){
+    if (!stepCalendarSummaryLine) return;
+    if (!selectedDayIso || !startInput.value) {
+      stepCalendarSummaryLine.textContent = '';
+      return;
+    }
+    var t = new Date(startInput.value);
+    var startTxt = isNaN(t.getTime()) ? '' : t.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    stepCalendarSummaryLine.textContent = formatSelectedDayYmd(selectedDayIso) + ' · starts ' + startTxt;
+  }
+
+  function updateStep3SummaryLine(){
+    if (!stepDetailsSummaryLine) return;
+    var bits = [];
+    if (nameInput && nameInput.value.trim()) bits.push(nameInput.value.trim());
+    if (emailInput && emailInput.value.trim()) bits.push(emailInput.value.trim());
+    if (phoneInput && phoneInput.value.trim()) bits.push(phoneInput.value.trim());
+    stepDetailsSummaryLine.textContent = bits.join(' · ');
+  }
+
+  function validateDetailsForm(){
+    if (!detailsForm || !nameInput || !emailInput || !phoneInput) return false;
+    var nameOk = !!nameInput.value.trim();
+    nameInput.setCustomValidity(nameOk ? '' : 'Please enter your full name.');
+    var em = emailInput.value.trim();
+    var ph = phoneInput.value.trim();
+    emailInput.setCustomValidity(em ? '' : 'Please enter your email address.');
+    phoneInput.setCustomValidity(ph ? '' : 'Please enter your phone number.');
+    return detailsForm.reportValidity();
+  }
+
+  function refreshStepChrome(){
+    [stepLanesWrap, stepCalendarWrap, stepDetailsWrap].forEach(function(wrap){
+      if (!wrap) return;
+      var complete = wrap.classList.contains('is-complete');
+      var expanded = wrap.classList.contains('is-expanded');
+      var editBtn = wrap.querySelector('.reserve-step-edit');
+      var summary = wrap.querySelector('.reserve-step-summary');
+      if (editBtn) editBtn.hidden = !complete || expanded;
+      if (summary) {
+        var hasText = !!(summary.textContent && summary.textContent.trim().length);
+        summary.hidden = !complete || expanded || !hasText;
+      }
+    });
+  }
+
+  function expandStep(n){
+    closePaymentStep();
+    if (stepLanesWrap) {
+      stepLanesWrap.classList.toggle('is-expanded', n === 1);
+      stepLanesWrap.classList.toggle('is-collapsed', n !== 1);
+    }
+    if (stepCalendarWrap) {
+      // Keep date/time visible on step 3 so contact fields aren’t the only open panel
+      // (otherwise the calendar disappears and users think the flow jumped or broke).
+      var calOpen = n === 2 || n === 3;
+      stepCalendarWrap.classList.toggle('is-expanded', calOpen);
+      stepCalendarWrap.classList.toggle('is-collapsed', !calOpen);
+    }
+    if (stepDetailsWrap) {
+      stepDetailsWrap.classList.toggle('is-expanded', n === 3);
+      stepDetailsWrap.classList.toggle('is-collapsed', n !== 3);
+    }
+    updateStep1SummaryLine();
+    updateStep2SummaryLine();
+    updateStep3SummaryLine();
+    refreshStepChrome();
+    var target = n === 1 ? stepLanesWrap : (n === 2 ? stepCalendarWrap : stepDetailsWrap);
+    if (target) {
+      setTimeout(function(){ target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+    }
+  }
+
+  function clearSlotInputsOnly(){
+    startInput.value = '';
+    endInput.value = '';
+    if (slotList) slotList.querySelectorAll('.slot-btn.is-selected').forEach(function(b){ b.classList.remove('is-selected'); });
+  }
+
+  function clearLaterStepsIfNoSlot(){
+    if (startInput.value) return;
+    if (stepCalendarWrap) stepCalendarWrap.classList.remove('is-complete');
+    if (stepDetailsWrap) stepDetailsWrap.classList.remove('is-complete');
+    updateStep2SummaryLine();
+    updateStep3SummaryLine();
+    if (stepLanesWrap && stepLanesWrap.classList.contains('is-complete')) {
+      expandStep(2);
+    } else {
+      refreshStepChrome();
+    }
+  }
+
+  function invalidateSlotAfterUpstreamChange(){
+    clearSlotInputsOnly();
+    submitStatus.textContent = '';
+    updateLiveEstimate();
+    clearLaterStepsIfNoSlot();
+    updateConfirmButtonState();
+  }
+
+  const RATE_TABLE = {
+    mon_thu_before_5: { lane_3_7: 45, lane_8_12: 40, lane_13_plus: 35, full_alley: 500 },
+    mon_thu_after_5: { lane_3_7: 50, lane_8_12: 45, lane_13_plus: 40, full_alley: 575 },
+    fri_sat_before_5: { lane_3_7: 55, lane_8_12: 50, lane_13_plus: 45, full_alley: 650 },
+    fri_sat_after_5: { lane_3_7: 60, lane_8_12: 55, lane_13_plus: 50, full_alley: 700 },
+  };
+
+  /** True when price is flat per hour for the entire alley (15 lanes). */
+  function isFullAlleyFlatRate(lanesNum, w, hour, hourly, isMondayFHEPerLane){
+    if (isMondayFHEPerLane) return false;
+    if (lanesNum === 15 && hourly > 0) return true;
+    if (w === 1 && hour === 21 && lanesNum === 15) return true;
+    return false;
+  }
+
+  let cursor = new Date();
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const defaultDateObj = new Date(today);
+  defaultDateObj.setDate(defaultDateObj.getDate() + 1);
+  while (defaultDateObj.getDay() === 0) {
+    defaultDateObj.setDate(defaultDateObj.getDate() + 1);
+  }
+  const defaultDateIso = defaultDateObj.getFullYear() + '-' + String(defaultDateObj.getMonth() + 1).padStart(2, '0') + '-' + String(defaultDateObj.getDate()).padStart(2, '0');
+  cursor = new Date(defaultDateObj.getFullYear(), defaultDateObj.getMonth(), 1);
+  let selectedDayIso = '';
+  let emailJsReady = false;
+
+  function initEmailJs(){
+    if (
+      window.emailjs &&
+      EMAILJS_SERVICE_ID &&
+      EMAILJS_TEMPLATE_ID &&
+      EMAILJS_PUBLIC_KEY
+    ) {
+      window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+      emailJsReady = true;
+    }
+  }
+
+  async function sendContactEmailViaEmailJS(payload){
+    if (!emailJsReady) {
+      return { ok: false, detail: 'EmailJS not configured on this page.' };
+    }
+    try {
+      await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        name: payload.toName || '',
+        email: payload.toEmail || '',
+        to_email: payload.toEmail || '',
+        to_name: payload.toName || '',
+        from_name: payload.fromName || 'BYU Bowling Reservation Assistant',
+        from_email: payload.toEmail || '',
+        reply_to: payload.toEmail || '',
+        message: payload.message || '',
+        phone: payload.phone || '',
+        reservation_id: payload.reservationId || '',
+        reservation_time: payload.reservationTime || '',
+        lanes: payload.lanes || '',
+        duration: payload.duration || '',
+        party_size: payload.partySize || '',
+        estimated_total: payload.estimatedTotal || '',
+        rate_description: payload.rateDescription || '',
+      });
+      return { ok: true, detail: 'sent' };
+    } catch (err) {
+      return {
+        ok: false,
+        detail: (err && err.text) ? String(err.text) : 'EmailJS send failed',
+      };
+    }
+  }
+
+  function syncHiddenFromLanes(){
+    var lanes = parseInt(laneCount.value, 10);
+    if (isNaN(lanes) || lanes < 3) lanes = 3;
+    if (lanes > 15) lanes = 15;
+    lanesRequestedHidden.value = lanes;
+    partySizeHidden.value = lanes * PER_LANE;
+  }
+
+  function formatSelectedDayYmd(dayIso){
+    if (!dayIso) return '';
+    var p = dayIso.split('-').map(Number);
+    if (p.length !== 3 || !p[0]) return dayIso;
+    var d = new Date(p[0], p[1] - 1, p[2], 12, 0, 0);
+    if (isNaN(d.getTime())) return dayIso;
+    return d.toLocaleDateString(undefined, {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  }
+
+  function formatDateTimeRange(startVal, endVal){
+    if (!startVal || !endVal) return '';
+    var s = new Date(startVal);
+    var e = new Date(endVal);
+    if (isNaN(s.getTime()) || isNaN(e.getTime())) return '';
+    var dateStr = s.toLocaleDateString(undefined, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+    var t1 = s.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    var t2 = e.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    return dateStr + ' · ' + t1 + ' – ' + t2;
+  }
+
+  function selectedReservationSummary(){
+    var L = laneCount.value;
+    return L + ' lanes · ' + partySizeHidden.value + ' people max · ' +
+      formatDateTimeRange(startInput.value, endInput.value);
+  }
+
+  function selectedDateAndTime(){
+    if (!startInput.value || !endInput.value) {
+      return { date: '', time: '' };
+    }
+    var s = new Date(startInput.value);
+    var e = new Date(endInput.value);
+    if (isNaN(s.getTime()) || isNaN(e.getTime())) return { date: '', time: '' };
+    return {
+      date: s.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+      time: s.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) + ' - ' +
+        e.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }),
+    };
+  }
+
+  function durationHoursNum(){
+    var n = parseInt(durationHours.value, 10);
+    if (isNaN(n) || n < 1) return 1;
+    if (n > 4) return 4;
+    return n;
+  }
+
+  function fmtMoney(n){
+    var v = Number(n) || 0;
+    return '$' + v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function minutesSinceMidnight(d){
+    return d.getHours() * 60 + d.getMinutes();
+  }
+  /** JS getDay(): Sun=0 … Sat=6. Posted desk hours for outside-hours fee. */
+  function facilityOpenCloseMinutes(w){
+    if (w === 0) return null;
+    if (w === 6) return [11 * 60, 20 * 60];
+    return [12 * 60, 20 * 60];
+  }
+  function reservationOutsidePublishedFacilityHours(startDt, endDt){
+    if (!(startDt instanceof Date) || !(endDt instanceof Date)) return false;
+    if (isNaN(startDt.getTime()) || isNaN(endDt.getTime())) return false;
+    if (endDt <= startDt) return true;
+    if (startDt.toDateString() !== endDt.toDateString()) return true;
+    var win = facilityOpenCloseMinutes(startDt.getDay());
+    if (!win) return true;
+    var sm = minutesSinceMidnight(startDt);
+    var em = minutesSinceMidnight(endDt);
+    return sm < win[0] || em > win[1];
+  }
+
+  function pricingForSelection(dayIso, timeVal, laneVal, hoursVal, startLocalOpt, endLocalOpt){
+    var out = {
+      valid: false,
+      hidden: false,
+      hourly: 0,
+      base: 0,
+      outsideFee: 0,
+      total: 0,
+      line: '',
+      rateCaption: '',
+      laneFactorLabel: '',
+      prompt: 'Pick a date to load the hourly rate.',
+      errors: [],
+      isMondayFHEPerLane: false,
+      isFlatRate: false
+    };
+    if (!dayIso) return out;
+    var p = dayIso.split('-').map(Number);
+    var d = new Date(p[0], p[1] - 1, p[2], 12, 0, 0);
+    var rangeStart = null;
+    var rangeEnd = null;
+    if (startLocalOpt && endLocalOpt) {
+      rangeStart = new Date(startLocalOpt);
+      rangeEnd = new Date(endLocalOpt);
+      if (isNaN(rangeStart.getTime()) || isNaN(rangeEnd.getTime()) || rangeEnd <= rangeStart) {
+        rangeStart = null;
+        rangeEnd = null;
+      }
+    }
+    var w;
+    var hour = 18;
+    var minute = 0;
+    if (timeVal && timeVal.indexOf(':') > -1) {
+      var tparts = timeVal.split(':');
+      var ph = parseInt(tparts[0], 10);
+      var pm = parseInt(tparts[1] || '0', 10);
+      if (!isNaN(ph)) hour = ph;
+      if (!isNaN(pm)) minute = pm;
+    }
+    var lanesNum = parseInt(laneVal, 10);
+    if (isNaN(lanesNum) || lanesNum < 1) lanesNum = 1;
+    var dur = parseInt(hoursVal, 10);
+    if (isNaN(dur) || dur < 1) dur = 1;
+    var startAt;
+    var afterFivePM;
+    if (rangeStart && rangeEnd) {
+      startAt = rangeStart;
+      w = startAt.getDay();
+      hour = startAt.getHours();
+      minute = startAt.getMinutes();
+      afterFivePM = minutesSinceMidnight(startAt) >= 17 * 60;
+      dur = Math.max(0.25, (rangeEnd - rangeStart) / 3600000);
+    } else {
+      w = d.getDay();
+      startAt = new Date(p[0], p[1] - 1, p[2], hour, minute, 0, 0);
+      afterFivePM = hour > 17 || (hour === 17 && minute >= 0);
+    }
+
+    if (w === 0) {
+      out.hidden = true;
+      out.prompt = 'The Bowling Center is closed on Sundays. Please select another date.';
+      out.errors.push(out.prompt);
+      return out;
+    }
+
+    var hoursUntilStart = (startAt.getTime() - now.getTime()) / 3600000;
+    if (w >= 2 && w <= 6 && hoursUntilStart < 24) {
+      out.errors.push('No same-day booking on Tuesday-Saturday. Please book at least 24 hours in advance.');
+    }
+    if (w === 1 && startAt.toDateString() === now.toDateString() && now.getHours() >= 17) {
+      out.errors.push('Monday same-day booking is only available before 5:00 PM.');
+    }
+    var isMondayFHEPerLane = w === 1 && hour >= 18 && hour < 21 && lanesNum <= 2;
+    if (w === 1 && hour >= 18 && hour < 21) {
+      if (!(lanesNum === 1 || lanesNum === 2)) out.errors.push('Monday FHE allows only 1 or 2 lanes.');
+    }
+    if (w === 1 && hour === 21 && lanesNum !== 15) {
+      out.errors.push('At 9-10 PM on Monday, only full alley (15 lanes) is available.');
+    }
+    if (!(isMondayFHEPerLane) && lanesNum < 3) {
+      var dayName = startAt.toLocaleDateString(undefined, { weekday: 'long' });
+      out.errors.push('Minimum of 3 lanes required for ' + dayName + ' reservations.');
+    }
+
+    laneCount.disabled = false;
+
+    if (isMondayFHEPerLane) {
+      out.hourly = 25;
+      out.isMondayFHEPerLane = true;
+      out.line = 'Monday FHE (6-9 PM): $25/lane/hour — shoes included. Slots: 6-7 PM, 7-8 PM, 8-9 PM.';
+      out.rateCaption = fmtMoney(25) + ' / lane · hr (Monday FHE, shoes included)';
+    } else if (w === 1 && hour === 21 && lanesNum === 15) {
+      out.hourly = RATE_TABLE.mon_thu_after_5.full_alley;
+      out.line = 'Monday 9-10 PM full alley: $575/hr flat (posted M-Th after 5 PM full-alley tier).';
+      out.rateCaption = fmtMoney(out.hourly) + ' / hr · full alley (15 lanes)';
+    } else if ((w >= 2 && w <= 4) || (w === 1 && hour < 18)) {
+      var mthBand = afterFivePM ? RATE_TABLE.mon_thu_after_5 : RATE_TABLE.mon_thu_before_5;
+      if (lanesNum === 15) {
+        out.hourly = mthBand.full_alley;
+        out.line = afterFivePM
+          ? 'Mon-Thu after 5 PM: full alley $575/hr (flat).'
+          : 'Mon-Thu before 5 PM: full alley $500/hr (flat).';
+        out.rateCaption = fmtMoney(out.hourly) + ' / hr · full alley (15 lanes)';
+      } else if (lanesNum <= 7) {
+        out.hourly = mthBand.lane_3_7;
+        out.line = afterFivePM
+          ? 'Mon-Thu after 5 PM: 3–7 lanes @ $50/lane/hr.'
+          : 'Mon-Thu before 5 PM: 3–7 lanes @ $45/lane/hr.';
+        out.rateCaption = fmtMoney(out.hourly) + ' / lane · hr (3–7 lanes)';
+      } else if (lanesNum <= 12) {
+        out.hourly = mthBand.lane_8_12;
+        out.line = afterFivePM
+          ? 'Mon-Thu after 5 PM: 8–12 lanes @ $45/lane/hr.'
+          : 'Mon-Thu before 5 PM: 8–12 lanes @ $40/lane/hr.';
+        out.rateCaption = fmtMoney(out.hourly) + ' / lane · hr (8–12 lanes)';
+      } else if (lanesNum <= 14) {
+        out.hourly = mthBand.lane_13_plus;
+        out.line = afterFivePM
+          ? 'Mon-Thu after 5 PM: 13+ lanes @ $40/lane/hr.'
+          : 'Mon-Thu before 5 PM: 13+ lanes @ $35/lane/hr.';
+        out.rateCaption = fmtMoney(out.hourly) + ' / lane · hr (13–14 lanes)';
+      } else {
+        out.hourly = 0;
+        out.errors.push('Use 14 or fewer lanes for per-lane 13+ pricing, or exactly 15 for full alley flat rate.');
+      }
+    } else if (w === 5 || w === 6) {
+      var fsBand = afterFivePM ? RATE_TABLE.fri_sat_after_5 : RATE_TABLE.fri_sat_before_5;
+      if (lanesNum === 15) {
+        out.hourly = fsBand.full_alley;
+        out.line = afterFivePM
+          ? 'Fri/Sat after 5 PM: full alley $700/hr (flat).'
+          : 'Fri/Sat before 5 PM: full alley $650/hr (flat).';
+        out.rateCaption = fmtMoney(out.hourly) + ' / hr · full alley (15 lanes)';
+      } else if (lanesNum <= 7) {
+        out.hourly = fsBand.lane_3_7;
+        out.line = afterFivePM
+          ? 'Fri/Sat after 5 PM: 3–7 lanes @ $60/lane/hr.'
+          : 'Fri/Sat before 5 PM: 3–7 lanes @ $55/lane/hr.';
+        out.rateCaption = fmtMoney(out.hourly) + ' / lane · hr (3–7 lanes)';
+      } else if (lanesNum <= 12) {
+        out.hourly = fsBand.lane_8_12;
+        out.line = afterFivePM
+          ? 'Fri/Sat after 5 PM: 8–12 lanes @ $55/lane/hr.'
+          : 'Fri/Sat before 5 PM: 8–12 lanes @ $50/lane/hr.';
+        out.rateCaption = fmtMoney(out.hourly) + ' / lane · hr (8–12 lanes)';
+      } else if (lanesNum <= 14) {
+        out.hourly = fsBand.lane_13_plus;
+        out.line = afterFivePM
+          ? 'Fri/Sat after 5 PM: 13+ lanes @ $50/lane/hr.'
+          : 'Fri/Sat before 5 PM: 13+ lanes @ $45/lane/hr.';
+        out.rateCaption = fmtMoney(out.hourly) + ' / lane · hr (13–14 lanes)';
+      } else {
+        out.hourly = 0;
+        out.errors.push('Use 14 or fewer lanes for per-lane 13+ pricing, or exactly 15 for full alley flat rate.');
+      }
+    }
+
+    out.isFlatRate = isFullAlleyFlatRate(lanesNum, w, hour, out.hourly, isMondayFHEPerLane);
+
+    // Monday FHE slots are 1 hr; don't mutate the duration dropdown (that broke the Length control).
+    // Without a concrete slot, price preview uses 1 hr for that window only.
+    var durEffective = dur;
+    if (!rangeStart && isMondayFHEPerLane) {
+      durEffective = 1;
+    }
+
+    var endAtForFacility = rangeEnd ? rangeEnd : new Date(startAt.getTime() + durEffective * 3600000);
+    if (reservationOutsidePublishedFacilityHours(startAt, endAtForFacility)) out.outsideFee = 75;
+
+    var laneMultiplier = out.isFlatRate ? 1 : lanesNum;
+    out.base = Math.round(out.hourly * laneMultiplier * durEffective * 100) / 100;
+    out.laneFactorLabel = out.isFlatRate
+      ? ('Full alley · ' + durEffective + ' hr')
+      : (lanesNum + ' lanes × ' + durEffective + ' hr');
+    out.total = Math.round((out.base + out.outsideFee) * 100) / 100;
+    out.valid = out.hourly > 0 && !out.hidden && out.errors.length === 0;
+    out.prompt = 'Rate based on ' + formatSelectedDayYmd(dayIso) + '.';
+    if (w === 1) {
+      if (startAt.toDateString() === now.toDateString()) {
+        out.prompt += ' Monday same-day reservations are accepted before 5:00 PM.';
+      }
+      out.prompt += ' Monday FHE: 6-9 PM, 1–2 lanes @ $25/lane/hr · 9-10 PM full alley only.';
+    }
+    return out;
+  }
+
+  function updateReserveDockVisibility(){
+    if (!reserveEstimateDock) return;
+    var step2Done = !!(startInput.value && endInput.value);
+    reserveEstimateDock.classList.toggle('hidden', !step2Done);
+    reserveEstimateDock.setAttribute('aria-hidden', step2Done ? 'false' : 'true');
+    if (!step2Done && paymentPanel && !paymentPanel.classList.contains('hidden')) {
+      closePaymentStep();
+    }
+  }
+
+  function updateLiveEstimate(){
+    var lanes = parseInt(laneCount.value, 10);
+    if (isNaN(lanes) || lanes < 1) lanes = 1;
+    var hours = durationHoursNum();
+    var selectedTime = '18:00';
+    if (startInput.value && startInput.value.indexOf('T') > -1) {
+      selectedTime = startInput.value.split('T')[1] || selectedTime;
+    }
+    var startFull = (startInput.value && startInput.value.indexOf('T') > -1) ? startInput.value : '';
+    var endFull = endInput.value || '';
+    var pricing = pricingForSelection(selectedDayIso, selectedTime, lanes, hours, startFull, endFull);
+    estimateInputs.textContent = pricing.laneFactorLabel || (laneCount.value + ' × ' + durationHoursNum());
+    if (pricing.hidden) {
+      estimateDayPrompt.textContent = pricing.prompt;
+      estimateDayRateLine.textContent = '';
+      estimateHourly.textContent = '$—';
+      estimateBase.textContent = '$—';
+      estimateOutsideFee.textContent = '$—';
+      estimateTotal.textContent = '$—';
+      pricingErrors.textContent = pricing.errors.join(' ');
+      updateReserveDockVisibility();
+      if (paymentPanel && !paymentPanel.classList.contains('hidden')) {
+        updatePaymentUi();
+      }
+      return;
+    }
+    if (pricing.errors.length > 0) {
+      estimateHourly.textContent = '—';
+      estimateBase.textContent = '—';
+      estimateOutsideFee.textContent = '—';
+      estimateTotal.textContent = '—';
+    } else {
+    estimateHourly.textContent = pricing.rateCaption || fmtMoney(pricing.hourly) + ' / lane';
+    estimateBase.textContent = fmtMoney(pricing.base);
+    estimateOutsideFee.textContent = fmtMoney(pricing.outsideFee);
+    estimateTotal.textContent = fmtMoney(pricing.total);
+    }
+    estimateDayPrompt.textContent = pricing.prompt;
+    estimateDayRateLine.textContent = pricing.line;
+    pricingErrors.textContent = pricing.errors.join(' ');
+    updateReserveDockVisibility();
+    if (paymentPanel && !paymentPanel.classList.contains('hidden')) {
+      updatePaymentUi();
+    }
+  }
+
+  function canSubmitReservation(){
+    var selectedTime = '18:00';
+    if (startInput.value && startInput.value.indexOf('T') > -1) selectedTime = startInput.value.split('T')[1] || selectedTime;
+    var sf = (startInput.value && startInput.value.indexOf('T') > -1) ? startInput.value : '';
+    var ef = endInput.value || '';
+    var pricing = pricingForSelection(selectedDayIso, selectedTime, laneCount.value, durationHoursNum(), sf, ef);
+    var em = emailInput && emailInput.value.trim();
+    var ph = phoneInput && phoneInput.value.trim();
+    return !!(
+      startInput.value &&
+      endInput.value &&
+      nameInput && nameInput.value.trim() &&
+      em &&
+      ph &&
+      pricing.valid
+    );
+  }
+
+  function showConfirmationState(data){
+    const c = (data && data.confirmation) ? data.confirmation : {};
+    const rid = data && data.request_id ? data.request_id : '';
+    if (reserveEstimateDock) reserveEstimateDock.classList.add('hidden');
+    confirmedLead.textContent = 'Thanks! Your reservation details are below.';
+    confirmedId.textContent = rid ? ('Reservation #' + rid) : 'Reservation confirmed';
+    confirmedDate.textContent = 'Date: ' + (c.date || '');
+    confirmedTime.textContent = 'Time: ' + (c.time || '');
+    var whoParts = [
+      (c.customer_name || '').trim(),
+      (c.email || '').trim(),
+      (c.phone || '').trim()
+    ].filter(Boolean);
+    confirmedWho.textContent = whoParts.length ? ('For: ' + whoParts.join(' · ')) : '';
+    confirmedLanes.textContent = 'Lanes: ' + (c.lanes || '') + ' · Party size: ' + (c.party_size || '');
+    confirmedPrice.textContent = 'Estimated total: ' + (c.estimated_total || '');
+    var em = (c.email || '').trim();
+    var st = (c.email_status || '').trim();
+    var failed = /could not be sent|delivery failed|no guest email/i.test(st);
+    if (confirmedEmailSentLine) {
+      confirmedEmailSentLine.textContent = '';
+      confirmedEmailSentLine.hidden = true;
+    }
+    confirmedEmailStatus.textContent = '';
+    if (em && !failed) {
+      if (confirmedEmailSentLine) {
+        confirmedEmailSentLine.textContent = 'A confirmation email has been sent.';
+        confirmedEmailSentLine.hidden = false;
+      }
+      var redundant =
+        /^a confirmation email has been sent\.?$/i.test(st) ||
+        /^confirmation email sent via emailjs/i.test(st) ||
+        st === 'Reservation confirmed.';
+      if (st && !redundant) confirmedEmailStatus.textContent = st;
+    } else if (st) {
+      confirmedEmailStatus.textContent = st;
+    }
+    if (reservationFlow) reservationFlow.classList.add('hidden');
+    confirmedPanel.classList.remove('hidden');
+    confirmedPanel.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function updateConfirmButtonState(){
+    var ready = canSubmitReservation();
+    confirmReservationBtn.disabled = !ready;
+    if (ready){
+      confirmHint.textContent = stripeCheckoutEnabled
+        ? 'Next: review payment, then pay with your card.'
+        : 'Next: confirm to submit your reservation request.';
+      if (stepDetailsWrap) stepDetailsWrap.classList.add('is-complete');
+    } else {
+      confirmHint.textContent = 'Select a date/time, then enter your full name, email, and phone number.';
+      if (stepDetailsWrap) stepDetailsWrap.classList.remove('is-complete');
+    }
+    updateStep3SummaryLine();
+    refreshStepChrome();
+  }
+
+  function pad2(n){ return String(n).padStart(2,'0'); }
+
+  function officialCloseHour(y, m, d){
+    var w = new Date(y, m - 1, d).getDay();
+    if (w === 5 || w === 6) return 23;
+    return 22;
+  }
+
+  function ymdFromParts(y, m, d){
+    return y + '-' + pad2(m) + '-' + pad2(d);
+  }
+
+  function monthDayRows(year, monthIndex){
+    var last = new Date(year, monthIndex + 1, 0).getDate();
+    var days = [];
+    for (var di = 1; di <= last; di++){
+      days.push({ date: ymdFromParts(year, monthIndex + 1, di) });
+    }
+    return days;
+  }
+
+  function fmtTime12(dt){
+    return dt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', hour12: true });
+  }
+
+  function toDatetimeLocalValue(dt){
+    return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()) + 'T' + pad2(dt.getHours()) + ':' + pad2(dt.getMinutes());
+  }
+
+  function slotsForDay(dayIso, durH){
+    var durInt = Math.max(1, Math.min(4, Math.floor(Number(durH)) || 1));
+    var p = dayIso.split('-').map(Number);
+    var y = p[0], mo = p[1], d = p[2];
+    var out = [];
+    var weekday = new Date(y, mo - 1, d, 12, 0, 0, 0).getDay(); // 0=Sun
+    var lanes = parseInt(laneCount.value, 10);
+    if (isNaN(lanes) || lanes < 1) lanes = 1;
+
+    if (weekday === 0) return out; // Closed Sundays
+
+    // Monday FHE and Monday special full-alley window
+    if (weekday === 1) {
+      var mondayStarts = [];
+      if (lanes === 15) {
+        mondayStarts = [21]; // 9-10 PM full alley only
+      } else if (lanes === 1 || lanes === 2) {
+        mondayStarts = [18, 19, 20]; // 6-9 PM one-hour windows
+      } else {
+        // Monday standard hours before FHE for 3+ lanes
+        mondayStarts = [10, 11, 12, 13, 14, 15, 16, 17];
+      }
+      for (var mi = 0; mi < mondayStarts.length; mi++) {
+        var mh = mondayStarts[mi];
+        if ((mh + durInt) > 22) continue;
+        var mStart = new Date(y, mo - 1, d, mh, 0, 0, 0);
+        var mEnd = new Date(y, mo - 1, d, mh + durInt, 0, 0, 0);
+        out.push({
+          start_local: toDatetimeLocalValue(mStart),
+          end_local: toDatetimeLocalValue(mEnd),
+          start_label: fmtTime12(mStart),
+          end_label: fmtTime12(mEnd)
+        });
+      }
+      return out;
+    }
+
+    // Tue-Sat standard windows with Fri/Sat night lock behavior
+    var closeH = officialCloseHour(y, mo, d);
+    var firstStart = 10;
+    var lastStart = closeH - durInt;
+    for (var sh = firstStart; sh <= lastStart; sh++) {
+      var start = new Date(y, mo - 1, d, sh, 0, 0, 0);
+      var end = new Date(y, mo - 1, d, sh + durInt, 0, 0, 0);
+      out.push({
+        start_local: toDatetimeLocalValue(start),
+        end_local: toDatetimeLocalValue(end),
+        start_label: fmtTime12(start),
+        end_label: fmtTime12(end)
+      });
+    }
+    return out;
+  }
+
+  function fmtMonth(d){
+    return d.toLocaleString(undefined, { month:'long', year:'numeric' });
+  }
+
+  function refreshMonth(){
+    monthLabel.textContent = fmtMonth(cursor);
+    renderMonth(monthDayRows(cursor.getFullYear(), cursor.getMonth()));
+  }
+
+  function renderMonth(days){
+    var first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+    var firstWeekday = first.getDay();
+    var cells = [];
+    var week = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+    for(var wi = 0; wi < week.length; wi++) cells.push('<div class="day-head">' + week[wi] + '</div>');
+    for(var i = 0; i < firstWeekday; i++) cells.push('<div class="day-cell pad"></div>');
+    for(var di = 0; di < days.length; di++){
+      var dd = days[di];
+      var dateObj = new Date(dd.date + 'T12:00:00');
+      var dayOnly = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      var isSunday = dateObj.getDay() === 0;
+      var blocked = dayOnly.getTime() <= today.getTime() || isSunday;
+      cells.push(
+        '<button type="button" class="day-cell day-pick' + (blocked ? ' is-blocked' : '') + '" data-date="' + dd.date + '"' + (blocked ? ' disabled' : '') + (isSunday ? ' aria-label="Sunday closed"' : '') + '>' +
+        '<span class="day-num">' + dateObj.getDate() + '</span>' +
+        '</button>'
+      );
+    }
+    calendarGrid.innerHTML = cells.join('');
+    calendarGrid.querySelectorAll('button.day-pick').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if (btn.disabled) return;
+        clearSlotInputsOnly();
+        selectedDayIso = btn.getAttribute('data-date');
+        calendarGrid.querySelectorAll('.day-pick.is-selected').forEach(function(b){ b.classList.remove('is-selected'); });
+        btn.classList.add('is-selected');
+        selectedDayLabel.textContent = formatSelectedDayYmd(selectedDayIso);
+        submitStatus.textContent = '';
+        showSlotsForDay(selectedDayIso);
+        clearLaterStepsIfNoSlot();
+        updateConfirmButtonState();
+      });
+    });
+    if (!selectedDayIso) {
+      var defaultBtn = calendarGrid.querySelector('button.day-pick[data-date="' + defaultDateIso + '"]');
+      if (defaultBtn && !defaultBtn.disabled) {
+        defaultBtn.click();
+      }
+    }
+  }
+
+  function showSlotsForDay(dayIso){
+    updateLiveEstimate();
+    var dur = durationHoursNum();
+    var localSlots = slotsForDay(dayIso, dur);
+    var tzInput = detailsForm.querySelector('input[name="timezone"]');
+    var tz = tzInput ? tzInput.value : 'America/Denver';
+    var party = parseInt(partySizeHidden.value, 10) || 6;
+    var lanes = parseInt(laneCount.value, 10) || 1;
+    var url = '/api/availability/day?day=' + encodeURIComponent(dayIso) +
+      '&party_size=' + encodeURIComponent(String(party)) +
+      '&duration_hours=' + encodeURIComponent(String(dur)) +
+      '&timezone=' + encodeURIComponent(tz) +
+      '&lanes_requested=' + encodeURIComponent(String(lanes));
+    fetch(url)
+      .then(function(r){ return r.json().then(function(data){ return { ok: r.ok, data: data }; }); })
+      .then(function(res){
+        if (res.ok && res.data && Array.isArray(res.data.slots)) {
+          var allowed = {};
+          res.data.slots.forEach(function(s){
+            if (s.available === false) return;
+            var key = s.start_local || '';
+            if (key) allowed[key] = true;
+          });
+          var merged = localSlots.map(function(s){
+            return {
+              start_local: s.start_local,
+              end_local: s.end_local,
+              start_label: s.start_label,
+              end_label: s.end_label,
+              available: !!allowed[s.start_local]
+            };
+          });
+          renderSlots(merged);
+        } else {
+          renderSlots(localSlots);
+        }
+      })
+      .catch(function(){ renderSlots(localSlots); });
+  }
+
+  function renderSlots(slots){
+    var usable = (slots || []).filter(function(s){ return s.available !== false; });
+    if(!usable.length){
+      slotList.innerHTML = '<p class="muted small">No times available for this length—all lanes may be booked, or the center is closed. Try another day, time, or fewer lanes.</p>';
+      return;
+    }
+    slotList.innerHTML = usable.map(function(s){
+      var st = s.start_local || '';
+      var en = s.end_local || '';
+      return '<button type="button" class="slot-btn" data-start="' + escapeHtml(st) + '" data-end="' + escapeHtml(en) + '">' +
+        escapeHtml(s.start_label || '') + '</button>';
+    }).join('');
+    slotList.querySelectorAll('.slot-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        startInput.value = btn.getAttribute('data-start');
+        endInput.value = btn.getAttribute('data-end');
+        syncHiddenFromLanes();
+        submitStatus.textContent = '';
+        slotList.querySelectorAll('.slot-btn').forEach(function(b){ b.classList.remove('is-selected'); });
+        btn.classList.add('is-selected');
+        if (stepCalendarWrap) stepCalendarWrap.classList.add('is-complete');
+        updateStep2SummaryLine();
+        updateLiveEstimate();
+        updateConfirmButtonState();
+        expandStep(3);
+      });
+    });
+  }
+
+  laneCount.addEventListener('change', function(){
+    syncHiddenFromLanes();
+    summaryLanes.textContent = laneCount.value;
+    submitStatus.textContent = '';
+    if (selectedDayIso) selectedDayLabel.textContent = formatSelectedDayYmd(selectedDayIso);
+    invalidateSlotAfterUpstreamChange();
+    if(selectedDayIso){
+      showSlotsForDay(selectedDayIso);
+    } else {
+      slotList.innerHTML = '';
+      selectedDayLabel.textContent = 'Select a date above.';
+    }
+  });
+
+  durationHours.addEventListener('change', function(){
+    summaryDuration.textContent = durationHours.options[durationHours.selectedIndex].text;
+    submitStatus.textContent = '';
+    if (selectedDayIso) selectedDayLabel.textContent = formatSelectedDayYmd(selectedDayIso);
+    invalidateSlotAfterUpstreamChange();
+    if(selectedDayIso){
+      showSlotsForDay(selectedDayIso);
+    } else {
+      slotList.innerHTML = '';
+      selectedDayLabel.textContent = 'Select a date above.';
+    }
+  });
+
+  document.getElementById('prevMonthBtn').addEventListener('click', function(){
+    cursor = new Date(cursor.getFullYear(), cursor.getMonth()-1, 1);
+    selectedDayIso = '';
+    clearSlotInputsOnly();
+    slotList.innerHTML = '';
+    selectedDayLabel.textContent = 'Select a date above.';
+    submitStatus.textContent = '';
+    calendarGrid.querySelectorAll('.day-pick.is-selected').forEach(function(b){ b.classList.remove('is-selected'); });
+    refreshMonth();
+    updateLiveEstimate();
+    clearLaterStepsIfNoSlot();
+    updateConfirmButtonState();
+  });
+  document.getElementById('nextMonthBtn').addEventListener('click', function(){
+    cursor = new Date(cursor.getFullYear(), cursor.getMonth()+1, 1);
+    selectedDayIso = '';
+    clearSlotInputsOnly();
+    slotList.innerHTML = '';
+    selectedDayLabel.textContent = 'Select a date above.';
+    submitStatus.textContent = '';
+    calendarGrid.querySelectorAll('.day-pick.is-selected').forEach(function(b){ b.classList.remove('is-selected'); });
+    refreshMonth();
+    updateLiveEstimate();
+    clearLaterStepsIfNoSlot();
+    updateConfirmButtonState();
+  });
+
+  function paymentMethodChoice(){
+    if (stripeCheckoutEnabled) return 'stripe';
+    return 'desk';
+  }
+
+  function currentPricing(){
+    var selectedTime = '18:00';
+    if (startInput.value && startInput.value.indexOf('T') > -1) {
+      selectedTime = startInput.value.split('T')[1] || selectedTime;
+    }
+    var sff = (startInput.value && startInput.value.indexOf('T') > -1) ? startInput.value : '';
+    var eff = endInput.value || '';
+    return pricingForSelection(selectedDayIso, selectedTime, laneCount.value, durationHoursNum(), sff, eff);
+  }
+
+  function updatePaymentUi(){
+    if (!paymentPanel || !paymentPrimaryBtn) return;
+    if (paymentPanel.classList.contains('hidden')) return;
+    if (stripeCheckoutEnabled) {
+      if (payDeskFields) payDeskFields.classList.add('hidden');
+      if (payStripeFields) payStripeFields.classList.remove('hidden');
+      if (payDeskAcknowledge) payDeskAcknowledge.checked = false;
+      paymentPrimaryBtn.textContent = 'Proceed to Billing';
+      var pr = currentPricing();
+      paymentPrimaryBtn.disabled = !pr.valid || pr.total < 0.5;
+      paymentHint.textContent = pr.valid && pr.total < 0.5
+        ? 'Estimated total is too low for card checkout. Adjust your selection or contact BYU Bowling.'
+        : '';
+    } else {
+      if (payStripeFields) payStripeFields.classList.add('hidden');
+      if (payDeskFields) payDeskFields.classList.remove('hidden');
+      paymentPrimaryBtn.textContent = 'Complete reservation';
+      var acked = payDeskAcknowledge && payDeskAcknowledge.checked;
+      paymentPrimaryBtn.disabled = !acked;
+      paymentHint.textContent = acked
+        ? ''
+        : 'Check the box to confirm your details.';
+    }
+  }
+
+  function openPaymentStep(){
+    if (!canSubmitReservation()) return;
+    syncHiddenFromLanes();
+    if (!validateDetailsForm()) return;
+    paymentSummary.innerHTML =
+      '<p class="reserve-payment-sum-details"><strong>' +
+      escapeHtml(selectedReservationSummary()) +
+      '</strong></p>' +
+      '<div class="reserve-payment-sum-total">' +
+      '<span class="reserve-payment-sum-label">Estimated total</span>' +
+      '<strong class="reserve-payment-sum-amount">' + escapeHtml(estimateTotal.textContent) + '</strong>' +
+      '</div>';
+    bookingActionBlock.classList.add('hidden');
+    paymentPanel.classList.remove('hidden');
+    if (payDeskAcknowledge) payDeskAcknowledge.checked = false;
+    updatePaymentUi();
+    paymentPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function closePaymentStep(){
+    paymentPanel.classList.add('hidden');
+    bookingActionBlock.classList.remove('hidden');
+    if (payDeskAcknowledge) payDeskAcknowledge.checked = false;
+    submitStatus.textContent = '';
+    updateConfirmButtonState();
+    updatePaymentUi();
+  }
+
+  async function submitReservationAfterPaymentStep(){
+    syncHiddenFromLanes();
+    if (!startInput.value || !endInput.value) {
+      alert('Please choose a date and time slot first.');
+      updateConfirmButtonState();
+      return;
+    }
+    if (!validateDetailsForm()) {
+      updateConfirmButtonState();
+      return;
+    }
+    submitStatus.textContent = 'Submitting your request...';
+    paymentPrimaryBtn.disabled = true;
+    confirmReservationBtn.disabled = true;
+    try {
+      const fd = new FormData(detailsForm);
+      const resp = await fetch('/submit?format=json', {
+        method: 'POST',
+        body: fd,
+        headers: { 'X-Requested-With': 'fetch' }
+      });
+      if (!resp.ok) {
+        const errText = await resp.text();
+        throw new Error(errText || 'Request failed');
+      }
+      const contentType = (resp.headers.get('content-type') || '').toLowerCase();
+      if (!contentType.includes('application/json')) {
+        const htmlBody = await resp.text();
+        const looksSuccessful = htmlBody.includes('Request received') || htmlBody.includes('Request logged');
+        if (looksSuccessful) {
+          const idMatch = htmlBody.match(/#(\\d+)/);
+          const rid = idMatch ? idMatch[1] : '';
+          var dtFallback = selectedDateAndTime();
+          showConfirmationState({
+            request_id: rid || '',
+            confirmation: {
+              customer_name: nameInput.value || '',
+              email: emailInput.value || '',
+              phone: phoneInput.value || '',
+              date: dtFallback.date,
+              time: dtFallback.time,
+              when: selectedReservationSummary(),
+              lanes: laneCount.value || '',
+              party_size: partySizeHidden.value || '',
+              estimated_total: estimateTotal.textContent || '',
+              rate_description: estimateDayRateLine.textContent || '',
+              email_status: 'Reservation confirmed.'
+            }
+          });
+          return;
+        }
+        throw new Error('Server returned non-JSON response: ' + htmlBody.slice(0, 120));
+      }
+      const data = await resp.json();
+      if (data && data.ok) {
+        let statusMessage = 'Reservation #' + data.request_id + ' confirmed.';
+        const c = data.confirmation || {};
+        var dt = selectedDateAndTime();
+        const whenLine = c.start_local && c.end_local
+          ? (c.start_local + ' - ' + c.end_local + ' (' + (c.timezone || '') + ')')
+          : selectedReservationSummary();
+        const dateLine = c.date || dt.date || '';
+        const timeLineRaw = c.time || dt.time || '';
+        const tzPart = c.timezone ? ' (' + c.timezone + ')' : '';
+        const timeBlock = timeLineRaw ? (timeLineRaw + tzPart) : whenLine;
+        const bookedLanesRaw = c.lanes != null && c.lanes !== '' ? c.lanes : laneCount.value;
+        const bookedLanes = lanesReservedLabel(bookedLanesRaw);
+        const bookedHours = String(durationHoursNum());
+        const bookedPartySize = String(c.party_size || partySizeHidden.value || '');
+        const bookedTotal = String(c.estimated_total || estimateTotal.textContent || '');
+        const bookedRate = String(c.rate_description || estimateDayRateLine.textContent || '');
+        const confirmCopy = [
+          'BYU Bowling Reservation Confirmation',
+          '',
+          'Hi ' + (c.customer_name || nameInput.value || 'there') + ',',
+          '',
+          'Your reservation is confirmed with the following details:',
+          '- Reservation ID: ' + data.request_id,
+          '- Date: ' + dateLine,
+          '- Time: ' + timeBlock,
+          '- Lanes reserved: ' + bookedLanes,
+          '- Duration: ' + bookedHours + ' hour(s)',
+          '- Party size: ' + bookedPartySize,
+          '- Estimated total: ' + bookedTotal,
+          '- Rate details: ' + bookedRate,
+          '',
+          'If any of these details are incorrect, reply to this email and we can help update your reservation.',
+          '',
+          'Thanks,',
+          'BYU Bowling Reservation Assistant'
+        ].join('\n');
+        let emailStatus = '';
+        if (emailInput.value.trim()) {
+          const emailJsResult = await sendContactEmailViaEmailJS({
+            toEmail: emailInput.value.trim(),
+            toName: nameInput.value || '',
+            fromName: 'BYU Bowling Reservation Assistant',
+            phone: phoneInput.value || '',
+            reservationId: String(data.request_id || ''),
+            reservationTime: [dateLine, timeBlock].filter(Boolean).join(' · '),
+            estimatedTotal: estimateTotal.textContent || '',
+            lanes: bookedLanes,
+            duration: bookedHours,
+            partySize: bookedPartySize,
+            rateDescription: bookedRate,
+            message: confirmCopy
+          });
+          if (emailJsResult.ok) {
+            emailStatus = 'Confirmation email sent via EmailJS to ' + emailInput.value.trim() + '.';
+          } else {
+            emailStatus = 'EmailJS delivery failed. ' + (emailJsResult.detail ? ('Reason: ' + String(emailJsResult.detail).slice(0, 160)) : '');
+          }
+        } else {
+          emailStatus = 'No guest email on file; confirmation was saved with your phone number for staff follow-up.';
+        }
+        statusMessage += ' ' + emailStatus;
+        submitStatus.textContent = statusMessage;
+        showConfirmationState({
+          request_id: String(data.request_id || ''),
+          confirmation: {
+            customer_name: c.customer_name || nameInput.value || '',
+            email: c.email || emailInput.value || '',
+            phone: c.phone || phoneInput.value || '',
+            date: dateLine || dt.date,
+            time: timeLineRaw || dt.time,
+            timezone: c.timezone || '',
+            when: whenLine,
+            lanes: String(bookedLanesRaw != null && bookedLanesRaw !== '' ? bookedLanesRaw : laneCount.value || ''),
+            party_size: String(c.party_size || partySizeHidden.value || ''),
+            estimated_total: c.estimated_total || estimateTotal.textContent || '',
+            rate_description: c.rate_description || estimateDayRateLine.textContent || '',
+            email_status: emailStatus
+          }
+        });
+      } else {
+        submitStatus.textContent = 'We could not submit your request. Please try again.';
+      }
+    } catch (err) {
+      submitStatus.textContent = 'We could not submit your request. Please try again. ' + (err && err.message ? err.message.slice(0, 140) : '');
+    }
+    updateConfirmButtonState();
+    updatePaymentUi();
+  }
+
+  async function startStripeCheckout(){
+    syncHiddenFromLanes();
+    if (!validateDetailsForm()) return;
+    var pr = currentPricing();
+    if (!pr.valid || pr.total < 0.5) {
+      submitStatus.textContent = 'Fix pricing or adjust your selection before checkout.';
+      return;
+    }
+    paymentPrimaryBtn.disabled = true;
+    submitStatus.textContent = 'Starting secure checkout…';
+    try {
+      const tzInput = detailsForm.querySelector('input[name="timezone"]');
+      const body = {
+        customer_name: nameInput.value.trim(),
+        email: emailInput.value.trim(),
+        phone: phoneInput.value.trim(),
+        party_size: parseInt(partySizeHidden.value, 10) || 0,
+        lanes_requested: lanesRequestedHidden.value,
+        start_local: startInput.value,
+        end_local: endInput.value,
+        timezone: tzInput ? tzInput.value : 'America/Denver',
+        notes: ''
+      };
+      const r = await fetch('/api/checkout-reservation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await r.json().catch(function(){ return {}; });
+      if (!r.ok) {
+        var det = data.detail;
+        var msg = typeof det === 'string' ? det : JSON.stringify(det || data);
+        submitStatus.textContent = msg.slice(0, 220);
+        return;
+      }
+      if (data.checkout_url) {
+        window.location.href = data.checkout_url;
+        return;
+      }
+      submitStatus.textContent = 'Checkout did not return a URL.';
+    } catch (err) {
+      submitStatus.textContent = 'Could not start checkout. ' + (err && err.message ? err.message.slice(0, 120) : '');
+    } finally {
+      updatePaymentUi();
+    }
+  }
+
+  detailsForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (paymentPanel.classList.contains('hidden')) {
+      openPaymentStep();
+    }
+  });
+
+  confirmReservationBtn.addEventListener('click', function(){
+    openPaymentStep();
+  });
+
+  if (stepLanesContinue) stepLanesContinue.addEventListener('click', function(){
+    syncHiddenFromLanes();
+    summaryLanes.textContent = laneCount.value;
+    summaryDuration.textContent = durationHours.options[durationHours.selectedIndex].text;
+    if (stepLanesWrap) stepLanesWrap.classList.add('is-complete');
+    updateStep1SummaryLine();
+    expandStep(2);
+  });
+
+  if (editStepLanes) editStepLanes.addEventListener('click', function(){ expandStep(1); });
+  if (editStepCalendar) editStepCalendar.addEventListener('click', function(){ expandStep(2); });
+  if (editStepDetails) editStepDetails.addEventListener('click', function(){ expandStep(3); });
+
+  backFromPaymentBtn.addEventListener('click', function(){
+    closePaymentStep();
+  });
+
+  if (payDeskAcknowledge) payDeskAcknowledge.addEventListener('change', updatePaymentUi);
+
+  paymentPrimaryBtn.addEventListener('click', function(){
+    if (paymentMethodChoice() === 'stripe' && stripeCheckoutEnabled) {
+      startStripeCheckout();
+      return;
+    }
+    submitReservationAfterPaymentStep();
+  });
+
+  if (nameInput) nameInput.addEventListener('input', updateConfirmButtonState);
+  if (emailInput) emailInput.addEventListener('input', updateConfirmButtonState);
+  if (phoneInput) phoneInput.addEventListener('input', updateConfirmButtonState);
+
+  async function finalizeStripeReturnIfNeeded(){
+    try {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('checkout') === 'cancelled') {
+        submitStatus.textContent =
+          'Card checkout was cancelled. You can try again when you’re ready.';
+      }
+      var sid = params.get('stripe_session');
+      if (!sid) return;
+      submitStatus.textContent = 'Verifying payment…';
+      var r = await fetch('/api/complete-stripe-session?session_id=' + encodeURIComponent(sid));
+      var data = await r.json().catch(function(){ return {}; });
+      if (!r.ok || !data.ok) {
+        var det = typeof data.detail === 'string' ? data.detail : (data.detail ? JSON.stringify(data.detail) : '');
+        submitStatus.textContent = det || 'Could not finalize payment. Contact byubowling@byu.edu.';
+        return;
+      }
+      var c = Object.assign({}, data.confirmation || {});
+      var ridStripe = String(data.request_id || '');
+      var priorStripeStatus = (c.email_status || '').trim();
+      if (emailJsReady && c.email) {
+        var tzStripe = c.timezone ? ' (' + c.timezone + ')' : '';
+        var timeStripe = (c.time || '') + tzStripe;
+        var lanesStripe = lanesReservedLabel(c.lanes);
+        var confirmStriped = [
+          'BYU Bowling Reservation Confirmation',
+          '',
+          'Hi ' + (c.customer_name || 'there') + ',',
+          '',
+          'Your reservation is confirmed (paid online via Stripe):',
+          '- Reservation ID: ' + ridStripe,
+          '- Date: ' + (c.date || ''),
+          '- Time: ' + timeStripe,
+          '- Lanes reserved: ' + lanesStripe,
+          '- Party size: ' + (c.party_size || ''),
+          '- Estimated total: ' + (c.estimated_total || ''),
+          '- Rate details: ' + (c.rate_description || ''),
+          '',
+          'Thanks,',
+          'BYU Bowling Reservation Assistant'
+        ].join('\n');
+        var ejStripe = await sendContactEmailViaEmailJS({
+          toEmail: c.email,
+          toName: c.customer_name || '',
+          fromName: 'BYU Bowling Reservation Assistant',
+          phone: c.phone || '',
+          reservationId: ridStripe,
+          reservationTime: [c.date, timeStripe].filter(Boolean).join(' · '),
+          estimatedTotal: c.estimated_total || '',
+          lanes: lanesStripe,
+          duration: '',
+          partySize: String(c.party_size || ''),
+          rateDescription: c.rate_description || '',
+          message: confirmStriped
+        });
+        if (ejStripe.ok) {
+          c.email_status = 'A confirmation email has been sent.';
+        } else if (/could not/i.test(priorStripeStatus)) {
+          c.email_status =
+            'We could not send a confirmation email automatically. Please save this page or contact byubowling@byu.edu.';
+        }
+      }
+      submitStatus.textContent = 'Reservation #' + ridStripe + ' confirmed.';
+      showConfirmationState({ request_id: ridStripe, confirmation: c });
+      try {
+        history.replaceState({}, '', window.location.pathname || '/');
+      } catch (_h) {}
+    } catch (err) {
+      submitStatus.textContent = 'Could not verify checkout. Refresh or contact byubowling@byu.edu.';
+    }
+  }
+
+  try {
+    finalizeStripeReturnIfNeeded();
+  } catch (_e) {}
+
+  syncHiddenFromLanes();
+  initEmailJs();
+  summaryLanes.textContent = laneCount.value;
+  summaryDuration.textContent = durationHours.options[durationHours.selectedIndex].text;
+  updateStep1SummaryLine();
+  refreshStepChrome();
+  refreshMonth();
+  updateLiveEstimate();
+  updateConfirmButtonState();
+})();
+</script>
+</div>
+{% endblock %}

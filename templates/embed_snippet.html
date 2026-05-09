@@ -1,0 +1,37 @@
+<!--
+  BYU Bowling CMS: paste this HTML block. Set WIDGET_PUBLIC_BASE on the server (.env) or replace {{ widget_base }} below.
+  Primary button uses inline styles so it matches BYU blue even before your global CSS loads.
+-->
+<p>
+  <a
+    href="{{ widget_base }}/embed/book"
+    target="_blank"
+    rel="noopener noreferrer"
+    style="
+      display: inline-block;
+      background: #0057b8;
+      color: #ffffff;
+      padding: 0.65rem 1.35rem;
+      text-decoration: none;
+      font-weight: 700;
+      font-family: 'Public Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 0.95rem;
+      border-radius: 2px;
+      border: 2px solid #003e86;
+      line-height: 1.2;
+    "
+  >
+    Plan your party — get a lane quote
+  </a>
+</p>
+
+<p style="margin: 0 0 0.5rem 0; color: #5c6773; font-size: 0.9rem;">
+  Prefer to stay on this page? Use the embedded assistant (same quoting engine):
+</p>
+
+<iframe
+  title="BYU Bowling reservation assistant"
+  src="{{ widget_base }}/embed/book"
+  style="width: 100%; max-width: 640px; height: 560px; border: 1px solid #c5ced7; border-radius: 2px;"
+  loading="lazy"
+  referrerpolicy="strict-origin-when-cross-origin"></iframe>

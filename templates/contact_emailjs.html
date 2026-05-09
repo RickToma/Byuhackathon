@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="emailjs-contact-shell">
+  <div class="emailjs-card">
+    <p class="emailjs-kicker">EmailJS Demo</p>
+    <h1>Contact Us</h1>
+    <p class="emailjs-lead">
+      Send a message directly from this page using the EmailJS browser SDK.
+    </p>
+
+    <form id="emailjsContactForm" class="emailjs-form" novalidate>
+      <label>
+        <span>Name</span>
+        <input type="text" id="contactName" name="name" autocomplete="name" required />
+      </label>
+
+      <label>
+        <span>Email</span>
+        <input type="email" id="contactEmail" name="email" autocomplete="email" required />
+      </label>
+
+      <label>
+        <span>Message</span>
+        <textarea id="contactMessage" name="message" rows="5" required></textarea>
+      </label>
+
+      <button type="submit" id="sendBtn">Send Message</button>
+      <p id="formStatus" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .emailjs-contact-shell {
+    min-height: 70vh;
+    display: grid;
+    place-items: start center;
+    padding: 2rem 1rem 3rem;
+    background: linear-gradient(180deg, #f7faff 0%, #eef3f9 100%);
+  }
+
+  .emailjs-card {
+    width: 100%;
+    max-width: 620px;
+    background: #fff;
+    border: 1px solid #dce5ef;
+    border-radius: 16px;
+    padding: 1.4rem 1.4rem 1.2rem;
+    box-shadow: 0 12px 32px rgba(0, 46, 93, 0.08);
+  }
+
+  .emailjs-kicker {
+    margin: 0;
+    color: #0057b8;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .emailjs-card h1 {
+    margin: 0.35rem 0 0.3rem;
+    color: #002e5d;
+    font-size: 1.8rem;
+  }
+
+  .emailjs-lead {
+    margin: 0 0 1rem;
+    color: #5c6773;
+  }
+
+  .emailjs-form {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .emailjs-form label span {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: #002e5d;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .emailjs-form input,
+  .emailjs-form textarea {
+    width: 100%;
+    border: 1px solid #c5ced7;
+    border-radius: 10px;
+    padding: 0.68rem 0.75rem;
+    font: inherit;
+    color: #002e5d;
+    background: #fff;
+  }
+
+  .emailjs-form input:focus,
+  .emailjs-form textarea:focus {
+    outline: none;
+    border-color: #0057b8;
+    box-shadow: 0 0 0 3px rgba(0, 87, 184, 0.15);
+  }
+
+  #sendBtn {
+    margin-top: 0.2rem;
+    border: none;
+    border-radius: 999px;
+    background: #0057b8;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 0.72rem 1.15rem;
+    cursor: pointer;
+  }
+
+  #sendBtn:hover { background: #003e86; }
+  #sendBtn[disabled] { opacity: 0.6; cursor: not-allowed; }
+
+  #formStatus {
+    min-height: 1.2rem;
+    margin: 0.15rem 0 0;
+    font-size: 0.9rem;
+    color: #5c6773;
+  }
+  #formStatus.success { color: #0b7d34; font-weight: 600; }
+  #formStatus.error { color: #b40c22; font-weight: 600; }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  (function () {
+    const SERVICE_ID = "service_u4qrgik";
+    const TEMPLATE_ID = "template_fu489be";
+    const PUBLIC_KEY = "vCUdsqnw5LbDOzWm7";
+
+    const form = document.getElementById("emailjsContactForm");
+    const sendBtn = document.getElementById("sendBtn");
+    const statusEl = document.getElementById("formStatus");
+
+    emailjs.init({ publicKey: PUBLIC_KEY });
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault(); // Prevent default form submission
+
+      const name = (document.getElementById("contactName").value || "").trim();
+      const email = (document.getElementById("contactEmail").value || "").trim();
+      const message = (document.getElementById("contactMessage").value || "").trim();
+
+      if (!name || !email || !message) {
+        statusEl.className = "error";
+        statusEl.textContent = "Please complete all fields.";
+        return;
+      }
+
+      sendBtn.disabled = true;
+      statusEl.className = "";
+      statusEl.textContent = "Sending...";
+
+      try {
+        await emailjs.send(SERVICE_ID, TEMPLATE_ID, {
+          from_name: name,
+          reply_to: email,
+          message: message,
+        });
+        statusEl.className = "success";
+        statusEl.textContent = "Success! Your message was sent.";
+        form.reset();
+      } catch (error) {
+        statusEl.className = "error";
+        statusEl.textContent = "Error: could not send your message. Please try again.";
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+  })();
+</script>
+{% endblock %}

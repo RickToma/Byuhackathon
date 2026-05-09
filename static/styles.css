@@ -1,0 +1,2305 @@
+/*
+  BYU Bowling–aligned widgets (matches typical BYU / cascade pages: navy, white, simple buttons).
+*/
+:root {
+  --byu-navy: #002e5d;
+  --byu-navy-muted: #0a4872;
+  --byu-royal: #0057b8;
+  --byu-royal-hover: #003e86;
+  --byu-gray-100: #f5f7f9;
+  --byu-gray-200: #e8eef3;
+  --byu-gray-500: #5c6773;
+  --byu-border: #c5ced7;
+  --byu-danger: #b40c22;
+  --byu-warning: #8a6116;
+
+  font-family: "Public Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color-scheme: only light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--byu-navy);
+  line-height: 1.55;
+  font-size: 16px;
+}
+
+a { color: var(--byu-royal); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.wrap { max-width: 940px; margin: 0 auto; padding: 1rem 1.25rem; }
+
+/* Stripe header similar to bowling.byu sections */
+.top {
+  background: var(--byu-navy);
+  color: #fff;
+  border-bottom: 4px solid var(--byu-royal);
+}
+.top .brand {
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: 0.03em;
+  color: #fff;
+  text-transform: none;
+}
+.top .subtitle {
+  display: block;
+  font-weight: 400;
+  font-size: 0.8rem;
+  opacity: 0.9;
+  margin-top: 0.25rem;
+}
+.nav a {
+  color: rgba(255,255,255,0.88);
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-left: 1rem;
+}
+.nav a:hover { color: #fff; text-decoration: underline; }
+
+.row { display: flex; gap: 0.65rem; align-items: flex-start; flex-wrap: wrap; }
+.spread { justify-content: space-between; align-items: flex-start; }
+.align-center { align-items: center; }
+.align-end { display: flex; gap: 0.5rem; align-items: flex-end; flex-wrap: wrap; }
+.align-end textarea { flex: 1; min-width: 200px; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--byu-border);
+  border-radius: 2px;
+  padding: 1.25rem 1.4rem;
+  margin: 1rem 0;
+  box-shadow: 0 1px 3px rgba(0, 46, 93, 0.06);
+}
+
+.card.inner {
+  background: var(--byu-gray-100);
+  border-color: var(--byu-border);
+}
+
+.hero h1 { margin-top: 0; font-size: 1.75rem; color: var(--byu-navy); }
+.lead { color: var(--byu-gray-500); margin: 0.5rem 0 1rem; }
+.muted { color: var(--byu-gray-500); font-size: 0.925rem; }
+.small { font-size: 0.875rem; }
+.warn { color: var(--byu-warning); }
+.bad { color: var(--byu-danger); font-weight: 600; }
+
+.form label {
+  display: block;
+  margin-bottom: 0.85rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--byu-navy);
+}
+
+input, select, textarea {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.6rem 0.65rem;
+  border-radius: 2px;
+  border: 1px solid var(--byu-border);
+  background: #fff;
+  color: var(--byu-navy);
+  font: inherit;
+}
+textarea { resize: vertical; }
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.85rem 1rem;
+}
+
+.checks { margin: 0.65rem 0 1rem; }
+.inline {
+  font-weight: 500;
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  font-size: 0.9rem;
+}
+.inline input { width: auto; margin-top: 0.2rem; }
+
+/* BYU-ish primary buttons: squared, bold */
+.btn {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border-radius: 2px;
+  border: 1px solid var(--byu-border);
+  background: #fff;
+  color: var(--byu-navy);
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.btn.primary,
+.btn.btn-byu-primary {
+  background: var(--byu-royal);
+  border-color: var(--byu-royal);
+  color: #fff;
+}
+.btn.primary:hover,
+.btn.btn-byu-primary:hover {
+  background: var(--byu-royal-hover);
+  border-color: var(--byu-royal-hover);
+  color: #fff;
+  text-decoration: none;
+}
+
+.btn.btn-unified {
+  background: var(--byu-royal);
+  border-color: var(--byu-royal);
+  color: #fff;
+}
+
+.btn.btn-unified:hover {
+  background: var(--byu-royal-hover);
+  border-color: var(--byu-royal-hover);
+  color: #fff;
+  text-decoration: none;
+}
+
+.top .btn.btn-unified {
+  background: var(--byu-royal);
+  border-color: var(--byu-royal);
+  color: #fff;
+}
+
+.top .btn.btn-unified:hover {
+  background: var(--byu-royal-hover);
+  border-color: var(--byu-royal-hover);
+  color: #fff;
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: rgba(255,255,255,0.65);
+  color: #fff;
+}
+.top .btn.ghost { border-color: rgba(255,255,255,0.45); color: rgba(255,255,255,0.92); }
+
+.quote {
+  border: 1px solid var(--byu-border);
+  border-radius: 2px;
+  padding: 1rem;
+  background: var(--byu-gray-100);
+}
+.quote.ok { border-left: 4px solid #02763d; }
+.quote.warn { border-left: 4px solid var(--byu-warning); }
+.quote ul { margin: 0.5rem 0 0 1.15rem; }
+.quote .warn { color: var(--byu-warning); font-weight: 600; }
+.quote .bad { color: var(--byu-danger); font-weight: 600; }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.85rem;
+  font-size: 0.9rem;
+}
+.table th,
+.table td {
+  border-bottom: 1px solid var(--byu-border);
+  padding: 0.65rem 0.45rem;
+  text-align: left;
+  vertical-align: top;
+}
+.table thead th {
+  font-weight: 700;
+  color: var(--byu-navy);
+  border-bottom-width: 2px;
+}
+
+.pill {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--byu-border);
+  font-size: 0.8rem;
+}
+
+.narrow { max-width: 420px; margin: 2rem auto; }
+
+.inline-form { display: inline; }
+
+.foot {
+  padding: 1rem 1.25rem 2rem;
+  font-size: 0.8125rem;
+  color: var(--byu-gray-500);
+  border-top: 1px solid var(--byu-gray-200);
+  background: var(--byu-gray-100);
+}
+
+code {
+  background: var(--byu-gray-100);
+  padding: 0.1rem 0.35rem;
+  border-radius: 2px;
+  border: 1px solid var(--byu-border);
+  font-size: 0.88em;
+}
+
+/* Chat widget */
+.chat-layout {
+  display: grid;
+  grid-template-columns: 1fr minmax(200px, 0.32fr);
+  gap: 1rem;
+  align-items: start;
+}
+.chat-layout.single-col-chat {
+  grid-template-columns: 1fr !important;
+}
+@media (max-width: 760px) {
+  .chat-layout { grid-template-columns: 1fr; }
+}
+
+.chat-log {
+  max-height: min(52vh, 420px);
+  overflow: auto;
+  background: var(--byu-gray-100);
+  border-radius: 2px;
+  padding: 0.85rem;
+  border: 1px solid var(--byu-border);
+}
+
+.bubble {
+  margin: 0.35rem 0 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 2px;
+  border: 1px solid transparent;
+}
+
+.bubble.user {
+  margin-left: 12%;
+  background: #e6f3ff;
+  border-color: #b9dafc;
+}
+
+.bubble.assistant {
+  margin-right: 8%;
+  background: #fff;
+  border-color: var(--byu-border);
+}
+
+.proposal.inner { margin-top: 1rem; }
+.hidden { display: none !important; }
+
+.result {
+  white-space: pre-wrap;
+  background: var(--byu-gray-100);
+  padding: 0.75rem;
+  border-radius: 2px;
+  margin-top: 0.5rem;
+  font-size: 0.88rem;
+  border: 1px solid var(--byu-border);
+}
+
+.tips h3 {
+  margin-top: 0;
+  font-size: 1rem;
+  color: var(--byu-navy);
+}
+
+.tips ol { padding-left: 1.1rem; margin: 0; }
+
+.embed-body {
+  margin: 0;
+  padding: 0;
+  background: var(--byu-gray-100);
+}
+
+.embed-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.embed-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.35rem;
+  color: var(--byu-navy);
+}
+
+.embed-sub {
+  margin: 0 0 0.85rem;
+  color: var(--byu-gray-500);
+  font-size: 0.9rem;
+}
+
+.embed-foot-note {
+  font-size: 0.75rem;
+  color: var(--byu-gray-500);
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--byu-border);
+  background: #fff;
+  text-align: center;
+}
+
+.calendar-controls {
+  margin-bottom: 0.75rem;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.day-head {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--byu-gray-500);
+  text-align: center;
+  padding-bottom: 0.15rem;
+}
+
+.mt-1 {
+  margin-top: 1rem;
+}
+
+.day-cell {
+  min-height: 52px;
+  border: 1px solid var(--byu-border);
+  background: #fff;
+  border-radius: 2px;
+  padding: 0.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.day-cell.pad {
+  background: transparent;
+  border-style: dashed;
+}
+
+.day-cell.available {
+  border-color: #0f8a4b;
+  background: #f3fcf6;
+  cursor: pointer;
+}
+
+.day-cell.unavailable {
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+.day-num {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--byu-navy);
+}
+
+.slot-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.slot-btn {
+  border: 1px solid var(--byu-border);
+  background: #fff;
+  color: var(--byu-navy);
+  padding: 0.5rem 0.7rem;
+  border-radius: 2px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.slot-btn:hover {
+  border-color: var(--byu-royal);
+  color: var(--byu-royal);
+}
+
+/* —— Reservation page: minimal BYU aesthetic —— */
+.page-reserve {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.page-reserve .reserve-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.page-reserve .reserve-main {
+  min-width: 0;
+}
+
+.page-reserve .reserve-aside {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .page-reserve {
+    max-width: 1120px;
+  }
+
+  .page-reserve .reserve-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+    gap: 1.25rem;
+  }
+
+  .page-reserve .reserve-pricing-aside {
+    position: sticky;
+    top: 1rem;
+    align-self: start;
+  }
+
+  .page-reserve .reserve-aside-stack {
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 0.15rem;
+  }
+}
+
+.page-reserve .reserve-aside-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.page-reserve .reserve-hours-panel {
+  padding: 1rem 1.05rem;
+  margin: 0;
+}
+
+.page-reserve .reserve-hours-kicker {
+  margin: 0 0 0.2rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--byu-royal);
+}
+
+.page-reserve .reserve-hours-title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.page-reserve .reserve-hours-lead {
+  margin: 0 0 0.65rem;
+  line-height: 1.45;
+}
+
+.page-reserve .reserve-hours-dl {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.page-reserve .reserve-hours-dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.65rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgba(0, 46, 93, 0.08);
+}
+
+.page-reserve .reserve-hours-dl > div:last-child {
+  border-bottom: none;
+}
+
+.page-reserve .reserve-hours-dl dt {
+  margin: 0;
+  font-weight: 500;
+  color: var(--byu-gray-500);
+}
+
+.page-reserve .reserve-hours-dl dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--byu-navy);
+  text-align: right;
+}
+
+.page-reserve .reserve-hours-dl dd.reserve-hours-closed {
+  color: #8a4b12;
+}
+
+.page-reserve .reserve-hours-footnote {
+  margin: 0.65rem 0 0;
+  line-height: 1.45;
+}
+
+.page-reserve .reserve-pricing-panel {
+  padding: 1rem 1.05rem;
+  margin: 0;
+}
+
+.page-reserve .reserve-pricing-kicker {
+  margin: 0 0 0.2rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--byu-royal);
+}
+
+.page-reserve .reserve-pricing-title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.page-reserve .reserve-pricing-note {
+  margin: 0 0 0.85rem;
+  line-height: 1.45;
+}
+
+.page-reserve .reserve-pricing-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.page-reserve .reserve-pricing-block {
+  padding: 0.65rem 0.7rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(0, 46, 93, 0.08);
+}
+
+.page-reserve .reserve-pricing-block-title {
+  margin: 0 0 0.45rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--byu-navy);
+  line-height: 1.35;
+}
+
+.page-reserve .reserve-pricing-inline-note {
+  font-weight: 500;
+  color: var(--byu-gray-500);
+}
+
+.page-reserve .reserve-pricing-per-person {
+  margin: -0.15rem 0 0.35rem;
+  font-size: 0.75rem;
+}
+
+.page-reserve .reserve-price-ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.page-reserve .reserve-price-ref-table th,
+.page-reserve .reserve-price-ref-table td {
+  padding: 0.28rem 0.35rem;
+  text-align: right;
+  border-bottom: 1px solid rgba(0, 46, 93, 0.06);
+}
+
+.page-reserve .reserve-price-ref-table th:first-child,
+.page-reserve .reserve-price-ref-table td:first-child {
+  text-align: left;
+  font-weight: 500;
+  color: var(--byu-gray-500);
+}
+
+.page-reserve .reserve-price-ref-table thead th {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--byu-gray-500);
+  border-bottom: 1px solid rgba(0, 46, 93, 0.12);
+}
+
+.page-reserve .reserve-price-ref-table tbody tr:last-child th,
+.page-reserve .reserve-price-ref-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.page-reserve .reserve-price-ref-table tbody th[scope="row"] {
+  font-weight: 500;
+  color: var(--byu-navy);
+}
+
+.page-reserve .reserve-pricing-dl {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.page-reserve .reserve-pricing-dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.28rem 0;
+  border-bottom: 1px solid rgba(0, 46, 93, 0.06);
+}
+
+.page-reserve .reserve-pricing-dl > div:last-child {
+  border-bottom: none;
+}
+
+.page-reserve .reserve-pricing-dl dt {
+  margin: 0;
+  font-weight: 500;
+  color: var(--byu-navy);
+}
+
+.page-reserve .reserve-pricing-dl dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--byu-navy);
+  white-space: nowrap;
+}
+
+.page-reserve .reserve-pricing-footer {
+  margin: 0.85rem 0 0;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(0, 46, 93, 0.08);
+  line-height: 1.45;
+}
+
+.page-reserve .reserve-pricing-footer a {
+  color: var(--byu-royal);
+  font-weight: 600;
+}
+
+.page-reserve .reserve-step:not(.is-expanded) .reserve-step-body {
+  display: none;
+}
+
+.page-reserve .reserve-step {
+  scroll-margin-top: 0.75rem;
+  scroll-margin-bottom: 7rem;
+}
+
+.page-reserve .reserve-step-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.page-reserve .reserve-step.is-expanded .reserve-step-head {
+  margin-bottom: 0.65rem;
+}
+
+.page-reserve .reserve-step-head-text {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.page-reserve .reserve-step-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  margin-top: 0.15rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: rgba(0, 87, 184, 0.12);
+  color: var(--byu-navy);
+}
+
+.page-reserve .reserve-step-heading-inline {
+  margin: 0;
+}
+
+.page-reserve .reserve-step-summary {
+  margin: 0.25rem 0 0;
+  line-height: 1.35;
+}
+
+.page-reserve .reserve-step-edit {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 46, 93, 0.14);
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--byu-royal);
+  cursor: pointer;
+}
+
+.page-reserve .reserve-step-edit:hover {
+  border-color: var(--byu-royal);
+}
+
+.reserve-estimate-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  padding: 0.4rem 0.75rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
+  background: rgba(246, 249, 252, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(0, 46, 93, 0.1);
+  box-shadow: 0 -6px 24px rgba(0, 46, 93, 0.1);
+}
+
+.reserve-estimate-dock-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  max-height: min(82vh, 540px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 1024px) {
+  .reserve-estimate-dock-inner {
+    max-width: 640px;
+  }
+}
+
+.reserve-estimate-dock .reserve-live-estimate {
+  margin-top: 0;
+}
+
+.reserve-dock-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.reserve-dock-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.reserve-dock-total-label-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.reserve-dock-total-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--byu-navy);
+  letter-spacing: 0.02em;
+}
+
+.reserve-dock-planning-note {
+  font-size: 0.68rem;
+  line-height: 1.3;
+}
+
+.reserve-dock-total-amount {
+  font-size: clamp(1.35rem, 4.5vw, 1.65rem);
+  font-weight: 700;
+  color: var(--byu-navy);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.reserve-dock-errors:empty {
+  display: none;
+}
+
+.reserve-dock-breakdown {
+  margin: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 46, 93, 0.08);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.reserve-dock-breakdown-summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.35rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--byu-royal);
+}
+
+.reserve-dock-breakdown-summary::-webkit-details-marker {
+  display: none;
+}
+
+.reserve-dock-breakdown-summary::after {
+  content: " ▾";
+  font-size: 0.65rem;
+  opacity: 0.75;
+}
+
+.reserve-dock-breakdown[open] .reserve-dock-breakdown-summary::after {
+  content: " ▴";
+}
+
+.reserve-dock-breakdown-body {
+  padding: 0 0.45rem 0.45rem;
+  border-top: 1px solid rgba(0, 46, 93, 0.06);
+}
+
+.reserve-dock-breakdown-body .reserve-live-line--dock {
+  margin: 0.22rem 0;
+  font-size: 0.8rem;
+}
+
+.reserve-dock-prompt {
+  margin: 0.4rem 0 0.25rem;
+  line-height: 1.35;
+}
+
+.reserve-dock-shoes-note {
+  margin: 0.35rem 0 0;
+  line-height: 1.35;
+}
+
+.reserve-estimate-dock .reserve-estimate-warning--dock {
+  margin-top: 0.45rem;
+  padding: 0.45rem 0.5rem;
+}
+
+.reserve-estimate-dock .reserve-estimate-warning--dock p {
+  margin: 0.12rem 0;
+  font-size: 0.75rem;
+}
+
+.reserve-dock-booking-actions {
+  margin-top: 0.15rem;
+}
+
+.reserve-estimate-dock .reserve-dock-confirm-btn {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.58rem 1.25rem;
+  font-size: 0.88rem;
+}
+
+.reserve-dock-hint {
+  margin: 0.35rem 0 0;
+  line-height: 1.35;
+  font-size: 0.75rem;
+}
+
+.reserve-estimate-dock .reserve-payment-panel {
+  margin-top: 0.5rem;
+}
+
+.reserve-dock-submit-status {
+  margin: 0.25rem 0 0;
+  min-height: 0;
+  line-height: 1.35;
+  font-size: 0.72rem;
+}
+
+.reserve-dock-submit-status:empty {
+  display: none;
+}
+
+.page-reserve .reserve-hero {
+  padding: 0.85rem 0 0.9rem;
+  border-bottom: 1px solid rgba(0, 46, 93, 0.08);
+  margin-bottom: 0.2rem;
+}
+
+.page-reserve .reserve-kicker {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--byu-royal);
+  margin-bottom: 0.65rem;
+}
+
+.page-reserve .reserve-hero h1 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.45rem, 3.1vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--byu-navy);
+}
+
+.page-reserve .reserve-tabs {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin: 0.15rem 0 0.65rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: rgba(0, 46, 93, 0.06);
+}
+
+.page-reserve .reserve-tab {
+  display: inline-block;
+  padding: 0.32rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--byu-gray-500);
+}
+
+.page-reserve .reserve-tab:hover {
+  color: var(--byu-royal);
+  text-decoration: none;
+}
+
+.page-reserve .reserve-tab.is-active {
+  background: #fff;
+  color: var(--byu-navy);
+  box-shadow: 0 1px 3px rgba(0, 46, 93, 0.12);
+}
+
+.page-reserve .reserve-lead {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--byu-gray-500);
+  max-width: 38rem;
+}
+
+.page-reserve .reserve-links {
+  margin-top: 0.45rem;
+}
+
+.page-reserve .reserve-links a {
+  color: var(--byu-gray-500);
+  font-weight: 500;
+  border-bottom: 1px solid transparent;
+}
+
+.page-reserve .reserve-links a:hover {
+  color: var(--byu-royal);
+  border-bottom-color: rgba(0, 87, 184, 0.35);
+  text-decoration: none;
+}
+
+.page-reserve .reserve-panel.card {
+  border: none;
+  border-radius: 16px;
+  padding: 1.1rem 1.2rem;
+  margin: 0.55rem 0;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 1px 2px rgba(0, 46, 93, 0.04),
+    0 12px 40px rgba(0, 46, 93, 0.07);
+  backdrop-filter: blur(8px);
+}
+
+.page-reserve .reserve-step-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--byu-gray-500);
+}
+
+.page-reserve .reserve-heading {
+  margin: 0.2rem 0 0.15rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--byu-navy);
+}
+
+.page-reserve .reserve-sub {
+  margin: 0 0 0.65rem;
+}
+
+.page-reserve .field-minimal {
+  display: block;
+}
+
+.page-reserve .field-title {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--byu-navy);
+  letter-spacing: 0.02em;
+}
+
+.page-reserve .field-hint {
+  display: block;
+  margin: 0.15rem 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--byu-gray-500);
+}
+
+.page-reserve .field-span-2 {
+  grid-column: 1 / -1;
+}
+
+.page-reserve .reserve-fields select,
+.page-reserve .reserve-fields input,
+.page-reserve .reserve-fields textarea {
+  margin-top: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 46, 93, 0.12);
+  padding: 0.58rem 0.75rem;
+  background: rgba(255, 255, 255, 0.95);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+
+.page-reserve .reserve-fields select:focus,
+.page-reserve .reserve-fields input:focus,
+.page-reserve .reserve-fields textarea:focus {
+  outline: none;
+  border-color: var(--byu-royal);
+  box-shadow: 0 0 0 3px rgba(0, 87, 184, 0.15);
+}
+
+.page-reserve .lane-count-select,
+.page-reserve .lane-count-select option {
+  font-size: 0.8125rem;
+  color: var(--byu-gray-500);
+}
+
+.page-reserve .reserve-contact-hint {
+  margin: 0 0 0.75rem;
+  line-height: 1.5;
+}
+
+.page-reserve .reserve-disclaimer {
+  margin-top: 1.25rem;
+  margin-bottom: 0;
+  line-height: 1.5;
+}
+
+.page-reserve .btn-pill {
+  border-radius: 999px;
+  padding: 0.72rem 1.75rem;
+  border: none;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-top: 0.75rem;
+  box-shadow: 0 2px 12px rgba(0, 87, 184, 0.22);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.page-reserve .btn-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(0, 87, 184, 0.28);
+}
+
+.page-reserve .btn-lg {
+  padding: 0.85rem 2rem;
+  font-size: 0.95rem;
+}
+
+.page-reserve .btn-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 46, 93, 0.1);
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 1rem;
+}
+
+.page-reserve .btn-icon:hover {
+  border-color: var(--byu-royal);
+  color: var(--byu-royal);
+}
+
+.page-reserve .calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-bottom: 0.55rem;
+}
+
+.page-reserve .calendar-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--byu-navy);
+  min-width: 11rem;
+  text-align: center;
+}
+
+.page-reserve .reserve-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.page-reserve .summary-pill {
+  display: inline-block;
+  font-size: 0.8125rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(0, 87, 184, 0.08);
+  color: var(--byu-navy);
+  font-weight: 500;
+}
+
+.page-reserve .reserve-calendar {
+  gap: 0.4rem;
+}
+
+.page-reserve .reserve-calendar .day-head {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--byu-gray-500);
+}
+
+.page-reserve .reserve-calendar .day-cell.day-pick {
+  min-height: 2.4rem;
+  border: none;
+  border-radius: 12px;
+  background: rgba(0, 46, 93, 0.04);
+  color: var(--byu-navy);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.page-reserve .reserve-calendar .day-cell.day-pick:hover {
+  background: rgba(0, 87, 184, 0.12);
+  transform: scale(1.02);
+}
+
+.page-reserve .reserve-calendar .day-cell.day-pick.is-selected {
+  background: var(--byu-navy);
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(0, 46, 93, 0.25);
+}
+
+.page-reserve .reserve-calendar .day-cell.day-pick.is-selected .day-num {
+  color: #fff;
+}
+
+.page-reserve .reserve-calendar .day-cell.day-pick.is-blocked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.page-reserve .reserve-calendar .day-num {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.page-reserve .reserve-calendar .day-cell.pad {
+  border: none;
+  min-height: 2.4rem;
+  background: transparent;
+}
+
+.page-reserve .reserve-selected-day {
+  margin-top: 0.55rem;
+}
+
+.page-reserve .reserve-slots {
+  gap: 0.45rem;
+}
+
+.page-reserve .reserve-slots .slot-btn {
+  border-radius: 10px;
+  border: 1px solid rgba(0, 46, 93, 0.1);
+  background: rgba(255, 255, 255, 0.9);
+  padding: 0.55rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.page-reserve .reserve-slots .slot-btn:hover {
+  background: rgba(0, 87, 184, 0.06);
+}
+
+.page-reserve .reserve-slots .slot-btn.is-selected {
+  border-color: var(--byu-navy);
+  background: var(--byu-navy);
+  color: #fff;
+}
+
+.page-reserve .fw-normal {
+  font-weight: 400;
+}
+
+/* Subtle ambient background when reserve page is shown */
+main.wrap:has(.page-reserve) {
+  padding-top: 0.1rem;
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+  min-height: 60vh;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0, 87, 184, 0.08), transparent),
+    linear-gradient(180deg, #f6f9fc 0%, #eef3f9 100%);
+}
+
+.page-reserve .reserve-chosen {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: rgba(0, 46, 93, 0.04);
+  border: 1px solid rgba(0, 46, 93, 0.06);
+  margin-bottom: 1rem;
+}
+
+.page-reserve .reserve-live-estimate {
+  margin-top: 0.5rem;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 46, 93, 0.12);
+  background: rgba(0, 46, 93, 0.03);
+  padding: 0.75rem;
+}
+
+.page-reserve .reserve-estimate-dock .reserve-live-estimate--dock {
+  margin-top: 0;
+  padding: 0.45rem 0.55rem 0.5rem;
+  border-radius: 14px;
+}
+
+.page-reserve .reserve-estimate-dock .reserve-dock-confirm-btn {
+  margin-top: 0.35rem;
+}
+
+.page-reserve .reserve-live-estimate-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.page-reserve .reserve-live-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0.35rem 0;
+  font-size: 0.93rem;
+}
+
+.page-reserve .reserve-live-total {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1rem;
+  color: var(--byu-navy);
+}
+
+.page-reserve .reserve-live-total strong {
+  font-size: 1.15rem;
+}
+
+.page-reserve .reserve-price-breakdown {
+  margin-top: 0.6rem;
+  font-size: 0.86rem;
+  color: var(--byu-gray-500);
+}
+
+.page-reserve .reserve-price-breakdown summary {
+  cursor: pointer;
+  color: var(--byu-royal);
+  font-weight: 600;
+}
+
+.page-reserve .reserve-price-breakdown ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.page-reserve .reserve-confirm-btn {
+  width: 100%;
+  margin-top: 0.9rem;
+}
+
+.page-reserve .reserve-confirm-btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.page-reserve .reserve-estimate-warning {
+  margin-top: 0.65rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #f1c27d;
+  background: #fff6e8;
+  color: #7a4d00;
+}
+
+.page-reserve .reserve-estimate-warning p {
+  margin: 0.15rem 0;
+}
+
+.page-reserve .reserve-payment-panel {
+  margin-top: 0.95rem;
+}
+
+.page-reserve .reserve-payment-shell {
+  border-radius: 12px;
+  border: 1px solid var(--byu-border);
+  background: #fff;
+  box-shadow:
+    0 1px 3px rgba(0, 46, 93, 0.06),
+    0 10px 32px rgba(0, 46, 93, 0.08);
+  overflow: hidden;
+}
+
+.page-reserve .reserve-payment-shell::before {
+  content: "";
+  display: block;
+  height: 4px;
+  background: linear-gradient(90deg, var(--byu-navy) 0%, var(--byu-royal) 100%);
+}
+
+.page-reserve .reserve-payment-head {
+  padding: 1rem 1.15rem 0.85rem;
+  border-bottom: 1px solid var(--byu-gray-200);
+  background: linear-gradient(180deg, var(--byu-gray-100) 0%, #fff 100%);
+}
+
+.page-reserve .reserve-payment-step {
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--byu-gray-500);
+}
+
+.page-reserve .reserve-payment-heading {
+  margin: 0.25rem 0 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--byu-navy);
+}
+
+.page-reserve .reserve-payment-lead {
+  margin: 0.4rem 0 0;
+  line-height: 1.45;
+}
+
+.page-reserve .reserve-payment-quote-block {
+  background: #fafcfd;
+  border-bottom: 1px solid var(--byu-gray-200);
+}
+
+.page-reserve .reserve-payment-summary-box {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  background: transparent;
+}
+
+.page-reserve .reserve-payment-summary-box .reserve-payment-breakdown {
+  margin-top: 0.55rem;
+}
+
+.page-reserve .reserve-payment-sum-details {
+  margin: 0 0 0.65rem;
+  line-height: 1.45;
+  color: var(--byu-navy);
+  font-size: 0.9rem;
+}
+
+.page-reserve .reserve-payment-sum-details strong {
+  font-weight: 600;
+}
+
+.page-reserve .reserve-payment-sum-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid var(--byu-gray-200);
+}
+
+.page-reserve .reserve-payment-sum-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--byu-gray-500);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.page-reserve .reserve-payment-sum-amount {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--byu-navy);
+}
+
+.page-reserve .reserve-payment-sum-note {
+  margin: 0.6rem 0 0;
+  line-height: 1.35;
+}
+
+.page-reserve .reserve-payment-fieldset {
+  border: none;
+  margin: 0;
+  padding: 1rem 1.15rem 0;
+}
+
+.page-reserve .reserve-payment-fieldset-legend {
+  padding: 0;
+  margin: 0 0 0.65rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--byu-navy);
+}
+
+.page-reserve .reserve-payment-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+@media (min-width: 520px) {
+  .page-reserve .reserve-payment-cards {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .page-reserve .reserve-payment-card {
+    flex: 1 1 calc(50% - 0.3rem);
+    min-width: 200px;
+  }
+  .page-reserve .reserve-payment-cards .reserve-payment-card:only-child {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+.page-reserve .reserve-payment-card {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  margin: 0;
+}
+
+.page-reserve .reserve-payment-card input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
+
+.page-reserve .reserve-payment-card-inner {
+  display: block;
+  height: 100%;
+  padding: 0.75rem 0.85rem 0.8rem;
+  border-radius: 10px;
+  border: 2px solid var(--byu-gray-200);
+  background: #fff;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.page-reserve .reserve-payment-card:hover .reserve-payment-card-inner {
+  border-color: rgba(0, 87, 184, 0.35);
+  box-shadow: 0 4px 18px rgba(0, 46, 93, 0.07);
+}
+
+.page-reserve .reserve-payment-card:has(input:checked) .reserve-payment-card-inner {
+  border-color: var(--byu-royal);
+  background: rgba(0, 87, 184, 0.05);
+  box-shadow: 0 0 0 1px rgba(0, 87, 184, 0.12);
+}
+
+.page-reserve .reserve-payment-card:has(input:focus-visible) .reserve-payment-card-inner {
+  outline: 2px solid var(--byu-royal);
+  outline-offset: 2px;
+}
+
+.page-reserve .reserve-payment-card-title {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--byu-navy);
+  letter-spacing: -0.015em;
+  margin-bottom: 0.2rem;
+}
+
+.page-reserve .reserve-payment-card-desc {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--byu-gray-500);
+  line-height: 1.4;
+}
+
+.page-reserve .reserve-payment-follow {
+  padding: 0 1.15rem 0.85rem;
+  margin-top: 0;
+}
+
+.page-reserve .reserve-payment-ack {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  cursor: pointer;
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  background: rgba(197, 206, 215, 0.18);
+  border: 1px solid rgba(0, 46, 93, 0.1);
+}
+
+.page-reserve .reserve-payment-ack input {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.page-reserve .reserve-pay-stripe-banner {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  padding: 0.85rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid rgba(99, 91, 255, 0.22);
+  background: linear-gradient(135deg, rgba(99, 91, 255, 0.07) 0%, rgba(0, 46, 93, 0.04) 55%, #fafcfe 100%);
+}
+
+.page-reserve .reserve-pay-stripe-icon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--byu-navy);
+  border: 1px solid rgba(99, 91, 255, 0.2);
+}
+
+.page-reserve .reserve-pay-stripe-icon svg {
+  display: block;
+}
+
+.page-reserve .reserve-pay-stripe-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--byu-navy);
+}
+
+.page-reserve .reserve-pay-stripe-copy {
+  margin: 0;
+  line-height: 1.45;
+  color: var(--byu-gray-500);
+}
+
+.page-reserve .reserve-payment-actions {
+  padding: 0 1.15rem 1.1rem;
+}
+
+.page-reserve .reserve-payment-actions .reserve-payment-primary-btn {
+  margin-top: 0;
+  width: 100%;
+}
+
+.page-reserve .reserve-payment-actions .reserve-payment-back {
+  width: 100%;
+  margin-top: 0.55rem;
+}
+
+/* Secondary oval to match Proceed to Billing (primary pill) */
+.page-reserve .reserve-payment-actions .reserve-payment-back.btn-pill {
+  background: #fff;
+  color: var(--byu-navy);
+  border: 2px solid var(--byu-gray-200);
+  box-shadow: 0 1px 6px rgba(0, 46, 93, 0.08);
+}
+
+.page-reserve .reserve-payment-actions .reserve-payment-back.btn-pill:hover {
+  border-color: var(--byu-royal);
+  color: var(--byu-royal);
+  box-shadow: 0 2px 14px rgba(0, 46, 93, 0.12);
+}
+
+.page-reserve .reserve-payment-hint {
+  margin: 0.5rem 0 0;
+  min-height: 1.35em;
+  line-height: 1.35;
+}
+
+/* Staff admin sign-in */
+.page-staff-login {
+  max-width: 420px;
+  margin: 2rem auto 3rem;
+}
+
+.page-staff-login .staff-login-shell {
+  border: none;
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgba(0, 46, 93, 0.06),
+    0 14px 44px rgba(0, 46, 93, 0.12);
+}
+
+.page-staff-login .staff-login-banner {
+  background: var(--byu-navy);
+  color: #fff;
+  padding: 1.35rem 1.5rem 1.5rem;
+  border-bottom: 4px solid var(--byu-royal);
+}
+
+.page-staff-login .staff-login-kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.page-staff-login .staff-login-banner h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.page-staff-login .staff-login-sub {
+  margin: 0.65rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.page-staff-login .staff-login-sub a {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.page-staff-login .staff-login-sub a:hover {
+  opacity: 0.95;
+}
+
+.page-staff-login .staff-login-alert {
+  margin: 0;
+  padding: 0.85rem 1.25rem;
+  background: #fef2f2;
+  border-bottom: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.page-staff-login .staff-login-form {
+  padding: 1.35rem 1.5rem 1.25rem;
+}
+
+.page-staff-login .staff-login-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--byu-navy);
+  margin-bottom: 0.4rem;
+}
+
+.page-staff-login .staff-login-input {
+  width: 100%;
+  margin: 0;
+  padding: 0.95rem 1rem;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  border-radius: 10px;
+  border: 2px solid rgba(0, 46, 93, 0.12);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.page-staff-login .staff-login-input::placeholder {
+  color: #94a3b8;
+}
+
+.page-staff-login .staff-login-input:focus {
+  outline: none;
+  border-color: var(--byu-royal);
+  box-shadow: 0 0 0 4px rgba(0, 87, 184, 0.15);
+}
+
+.page-staff-login .staff-login-input[aria-invalid="true"] {
+  border-color: #dc2626;
+}
+
+.page-staff-login .staff-login-submit {
+  width: 100%;
+  margin-top: 1.1rem;
+  padding: 0.82rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.page-staff-login .staff-login-hints {
+  margin: 0;
+  padding: 0 1.5rem 1.35rem;
+  border-top: 1px solid var(--byu-gray-200);
+}
+
+.page-staff-login .staff-login-hints summary {
+  cursor: pointer;
+  padding: 0.75rem 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--byu-royal);
+}
+
+.page-staff-login .staff-login-hints p {
+  margin: 0.5rem 0 0;
+}
+
+.page-staff-login .staff-login-code {
+  font-size: 0.85em;
+  padding: 0.08rem 0.35rem;
+  border-radius: 4px;
+  background: var(--byu-gray-100);
+  border: 1px solid var(--byu-border);
+}
+
+main.wrap:has(.page-staff-login) {
+  min-height: 55vh;
+  padding-top: 0.75rem;
+  padding-bottom: 2rem;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0, 87, 184, 0.06), transparent),
+    linear-gradient(180deg, #f6f9fc 0%, #eef3f9 100%);
+}
+
+/* Staff reservation calendar (/staff) */
+main.wrap .page-staff-calendar.wrap {
+  max-width: 1180px;
+}
+
+.staff-cal-back-top {
+  margin: 0 0 0.85rem;
+  padding: 0;
+}
+
+.staff-cal-back-top a {
+  display: inline-block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--byu-royal);
+  text-decoration: none;
+}
+
+.staff-cal-back-top a:hover {
+  text-decoration: underline;
+  color: var(--byu-royal-hover);
+}
+
+.staff-cal-toolbar {
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.staff-cal-flash {
+  margin: 0 0 0.85rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--byu-border);
+  font-size: 0.9rem;
+}
+
+.staff-cal-flash-warn {
+  background: #fffbeb;
+  border-color: #f1c27d;
+  color: #7a4d00;
+}
+
+.staff-cal-flash-danger {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.staff-cal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+}
+
+.staff-cal-nav-btn {
+  font-weight: 600;
+}
+
+.staff-cal-nav-title {
+  font-size: 1.125rem;
+  color: var(--byu-navy);
+}
+
+.staff-cal-nav-today {
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .staff-cal-nav-today {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+.staff-cal-grid-wrap {
+  padding: 0;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.staff-cal-dow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0;
+  border-bottom: 2px solid var(--byu-navy);
+  background: var(--byu-gray-100);
+}
+
+.staff-cal-dow-cell {
+  padding: 0.4rem 0.35rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--byu-gray-500);
+}
+
+.staff-cal-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0;
+  border-bottom: 1px solid var(--byu-gray-200);
+}
+
+.staff-cal-week:last-child {
+  border-bottom: none;
+}
+
+.staff-cal-cell {
+  min-height: 104px;
+  border-right: 1px solid var(--byu-gray-200);
+  padding: 0.28rem 0.32rem 0.42rem;
+  vertical-align: top;
+  background: #fff;
+}
+
+.staff-cal-week .staff-cal-cell:last-child {
+  border-right: none;
+}
+
+.staff-cal-cell-pad {
+  min-height: 1.5rem;
+  background: #fafbfc;
+}
+
+.staff-cal-cell-today {
+  background: rgba(0, 87, 184, 0.05);
+}
+
+.staff-cal-daynum {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--byu-navy);
+  margin-bottom: 0.2rem;
+}
+
+.staff-cal-cell-pad .staff-cal-daynum {
+  opacity: 0;
+  height: 0;
+}
+
+.staff-cal-events {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.staff-cal-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  padding: 0.28rem 0.35rem;
+  border-radius: 7px;
+  border: 1px solid rgba(0, 46, 93, 0.12);
+  background: rgba(245, 247, 249, 0.9);
+}
+
+.staff-cal-chip-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: baseline;
+  font-size: 0.71rem;
+  line-height: 1.35;
+  text-decoration: none;
+  color: var(--byu-navy);
+}
+
+.staff-cal-chip-main:hover {
+  color: var(--byu-royal);
+  text-decoration: none;
+}
+
+.staff-cal-chip-time {
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.staff-cal-chip-id {
+  color: var(--byu-gray-500);
+  font-weight: 600;
+}
+
+.staff-cal-chip-name {
+  display: inline-block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.staff-cal-del {
+  margin: 0;
+}
+
+.staff-cal-del-btn {
+  width: 100%;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1.35;
+  background: transparent;
+  border: 1px solid rgba(180, 12, 34, 0.35);
+  color: var(--byu-danger);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.staff-cal-del-btn:hover {
+  background: #fef2f2;
+}
+
+.staff-cal-dialog {
+  max-width: min(620px, 96vw);
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  box-shadow:
+    0 4px 24px rgba(0, 46, 93, 0.14),
+    0 14px 48px rgba(0, 46, 93, 0.08);
+}
+
+.staff-cal-dialog::backdrop {
+  background: rgba(0, 30, 50, 0.45);
+}
+
+.staff-cal-dialog-form {
+  padding: 1.25rem 1.35rem 1.35rem;
+  margin: 0;
+}
+
+.staff-cal-dialog-actions {
+  justify-content: flex-end;
+}
+
+.staff-detail-danger h2 {
+  font-size: 1rem;
+  color: var(--byu-danger);
+  margin-top: 0;
+}
+
+.staff-detail-delete {
+  padding: 0.55rem 0.95rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  cursor: pointer;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.staff-detail-delete:hover {
+  background: #fecaca33;
+}
+
+.staff-cal-view-hidden {
+  display: none !important;
+}
+
+.staff-cal-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.staff-cal-view-tabs-label {
+  margin-right: 0.25rem;
+}
+
+.staff-cal-view-tab {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 46, 93, 0.18);
+  color: var(--byu-navy, #002e5d);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.staff-cal-view-tab:hover {
+  background: rgba(0, 46, 93, 0.06);
+}
+
+.staff-cal-view-tab.is-active {
+  background: var(--byu-navy, #002e5d);
+  color: #fff;
+  border-color: var(--byu-navy, #002e5d);
+}
+
+.staff-cal-timeline-wrap {
+  padding: 0.85rem 1rem 1.1rem;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.staff-cal-week-root {
+  display: flex;
+  gap: 0.85rem;
+  overflow-x: auto;
+  overflow-y: visible;
+  align-items: stretch;
+  min-height: 480px;
+  padding-bottom: 0.25rem;
+}
+
+.staff-cal-day-root {
+  max-width: 720px;
+  margin: 0 auto;
+  min-height: 480px;
+}
+
+.staff-cal-tl-col {
+  flex: 1 1 0;
+  min-width: 168px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(0, 46, 93, 0.12);
+  border-radius: 8px;
+  background: #fafbfd;
+  overflow: hidden;
+}
+
+.staff-cal-tl-col-narrow {
+  flex: 1 1 180px;
+  min-width: 176px;
+  max-width: 220px;
+}
+
+.staff-cal-tl-head {
+  padding: 0.55rem 0.55rem 0.45rem;
+  border-bottom: 1px solid rgba(0, 46, 93, 0.1);
+  background: #fff;
+}
+
+.staff-cal-tl-head-dow {
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+}
+
+.staff-cal-tl-head-date {
+  font-size: 0.82rem;
+  color: #334155;
+  margin-top: 0.1rem;
+}
+
+.staff-cal-tl-body {
+  flex: 1;
+  min-height: 420px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0.45rem 0.45rem 0.55rem;
+}
+
+.staff-cal-tl-open-window {
+  flex-shrink: 0;
+  padding: 0.45rem 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #0f172a;
+  text-align: center;
+  line-height: 1.35;
+  background: linear-gradient(180deg, #e8f2fc 0%, #f0f7ff 100%);
+  border: 1px solid rgba(0, 80, 160, 0.18);
+  border-radius: 6px;
+}
+
+.staff-cal-tl-closed {
+  padding: 1rem 0.5rem;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.staff-cal-tl-row {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 360px;
+  gap: 0;
+}
+
+.staff-cal-tl-ruler-side {
+  width: 56px;
+  flex-shrink: 0;
+  position: relative;
+  border-right: 1px solid rgba(0, 46, 93, 0.1);
+  background: #fff;
+}
+
+.staff-cal-tl-col-narrow .staff-cal-tl-ruler-side {
+  width: 50px;
+}
+
+.staff-cal-hour-ruler {
+  position: absolute;
+  inset: 0;
+}
+
+.staff-cal-hour-tick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  border-top: 1px solid rgba(0, 46, 93, 0.08);
+}
+
+.staff-cal-hour-label {
+  display: block;
+  font-size: 0.7rem;
+  color: #64748b;
+  padding: 0 0.25rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.staff-cal-tl-track-wrap {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  background: #fff;
+}
+
+.staff-cal-tl-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.staff-cal-tl-grid-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed rgba(0, 46, 93, 0.06);
+}
+
+.staff-cal-tl-track {
+  position: absolute;
+  inset: 0;
+}
+
+.staff-cal-tl-event {
+  position: absolute;
+  box-sizing: border-box;
+  min-height: 44px;
+  z-index: 1;
+  padding: 0;
+}
+
+.staff-cal-tl-chip {
+  height: 100%;
+  min-height: 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  padding: 0.32rem 0.38rem;
+  border-radius: 6px;
+  background: #f0f7ff;
+  border: 1px solid rgba(0, 80, 160, 0.2);
+  overflow: hidden;
+}
+
+.staff-cal-tl-chip-main {
+  flex: 1;
+  min-height: 0;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.staff-cal-tl-chip-main:hover {
+  text-decoration: underline;
+}
+
+.staff-cal-tl-chip-range {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+
+.staff-cal-tl-chip-meta {
+  font-size: 0.69rem;
+  color: #475569;
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  word-break: break-word;
+}
+
+.staff-cal-tl-del {
+  flex-shrink: 0;
+}

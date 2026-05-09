@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="row spread align-center">
+  <div>
+    <p class="muted small" style="margin:0 0 .15rem;"><a href="/staff">← Calendar</a></p>
+    <h1 style="margin:0;">All reservations (table)</h1>
+  </div>
+  <div class="row">
+    <a class="btn primary" href="/staff">Calendar</a>
+    <a class="btn" href="/staff/lanes">Lane pool</a>
+    <a class="btn" href="/staff/google-sheets">Google Sheets</a>
+    <a class="btn" href="/staff/export.csv">Download CSV</a>
+    <a class="btn ghost" href="/staff/logout">Log out</a>
+  </div>
+</div>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>When</th>
+      <th>Guest</th>
+      <th>Total</th>
+      <th>Source</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><a href="/staff/request/{{ r.id }}">{{ r.id }}</a></td>
+        <td class="muted">{{ r.start_iso }}</td>
+        <td>{{ r.customer_name }}<div class="muted small">{{ r.email }}</div></td>
+        <td>{{ r.quote_json.get('total_display', '—') }}</td>
+        <td class="muted small">{{ r.source }}</td>
+        <td><span class="pill">{{ r.status }}</span></td>
+      </tr>
+    {% endfor %}
+    {% if not rows %}
+      <tr><td colspan="6" class="muted">No requests yet — share the guest link.</td></tr>
+    {% endif %}
+  </tbody>
+</table>
+{% endblock %}

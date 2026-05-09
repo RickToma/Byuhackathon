@@ -1,0 +1,22 @@
+{% extends "embed_layout.html" %}
+{% block body %}
+<div class="embed-wrap">
+  <h1 class="embed-title">Plan your reservation</h1>
+  <p class="embed-sub">
+    Ask in plain language for lanes, pricing cues, and policy answers. Official confirmation always comes from our desk.
+  </p>
+
+  <div class="card">
+    {% set embed_mode = true %}
+    {% set show_tips = false %}
+    {% set tips_include_staff_link = false %}
+    {% include "partials/chat_widget.html" %}
+  </div>
+
+  <p class="embed-foot-note" style="margin-top:1rem;">
+    BYU Bowling &amp; Games Center ·
+    <a href="tel:+18014224381">(801) 422-4381</a> ·
+    <a href="mailto:byubowling@byu.edu">byubowling@byu.edu</a>
+  </p>
+</div>
+{% endblock %}

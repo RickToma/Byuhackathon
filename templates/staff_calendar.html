@@ -1,0 +1,379 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page-staff-calendar wrap">
+  <p class="staff-cal-back-top"><a href="/">← Back to Reservations</a></p>
+  <div class="row spread align-center staff-cal-toolbar">
+    <div>
+      <h1 style="margin:0 0 .25rem;">Reservation calendar</h1>
+      <p class="muted small" style="margin:0;">Shows each reservation on its start date (guest timezone). Open a booking to edit · use Delete on a chip or the detail page to remove.</p>
+    </div>
+    <div class="row align-center">
+      <button type="button" class="btn primary" id="openNewReservation">New reservation</button>
+      <a class="btn" href="/staff/table">Table view</a>
+      <a class="btn" href="/staff/lanes">Lane pool</a>
+      <a class="btn" href="/staff/export.csv">Download CSV</a>
+      <a class="btn ghost" href="/staff/logout">Log out</a>
+    </div>
+  </div>
+
+  <div class="staff-cal-view-tabs card inner" role="navigation" aria-label="Calendar view">
+    <span class="muted small staff-cal-view-tabs-label">View</span>
+    <a class="staff-cal-view-tab{% if view == 'month' %} is-active{% endif %}" href="/staff?view=month&month={{ cal_month_str }}">Month</a>
+    <a class="staff-cal-view-tab{% if view == 'week' %} is-active{% endif %}" href="/staff?view=week&date={{ anchor_date_str }}">Week</a>
+    <a class="staff-cal-view-tab{% if view == 'day' %} is-active{% endif %}" href="/staff?view=day&date={{ anchor_date_str }}">Day</a>
+  </div>
+
+  {% if flash_err %}
+  <p class="staff-cal-flash staff-cal-flash-warn" role="alert">{{ flash_err }}</p>
+  {% endif %}
+  {% if create_err %}
+  <p class="staff-cal-flash staff-cal-flash-danger" role="alert">{{ create_err }}</p>
+  {% endif %}
+
+  <div class="staff-cal-nav card inner">
+    <a class="staff-cal-nav-btn" href="{{ staff_nav.prev_href }}" aria-label="Previous">{{ staff_nav.prev_label }}</a>
+    <strong class="staff-cal-nav-title">{{ staff_nav.title }}</strong>
+    <a class="staff-cal-nav-btn" href="{{ staff_nav.next_href }}" aria-label="Next">{{ staff_nav.next_label }}</a>
+    <a class="staff-cal-nav-today muted small" href="{{ staff_nav.today_href }}">Today</a>
+  </div>
+
+  <div id="staffMonthView" class="staff-cal-grid-wrap card{% if view != 'month' %} staff-cal-view-hidden{% endif %}">
+    <div class="staff-cal-dow">
+      {% for wd in ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] %}
+      <div class="staff-cal-dow-cell">{{ wd }}</div>
+      {% endfor %}
+    </div>
+    {% for week in calendar_weeks %}
+    <div class="staff-cal-week">
+      {% for cell in week %}
+      <div class="staff-cal-cell{% if not cell.in_month %} staff-cal-cell-pad{% endif %}{% if cell.is_today %} staff-cal-cell-today{% endif %}">
+        {% if cell.in_month %}
+        <div class="staff-cal-daynum">{{ cell.day_num }}</div>
+        <div class="staff-cal-events">
+          {% for e in cell.entries %}
+          <div class="staff-cal-chip">
+            <a class="staff-cal-chip-main" href="/staff/request/{{ e.id }}" title="#{{ e.id }} · {{ e.guest }}">
+              <span class="staff-cal-chip-time">{{ e.time_label }}</span>
+              <span class="staff-cal-chip-id">#{{ e.id }}</span>
+              <span class="staff-cal-chip-name">{{ e.guest }}</span>
+            </a>
+            <form method="post" action="/staff/request/{{ e.id }}/delete" class="staff-cal-del" onsubmit="return confirm('Delete reservation #{{ e.id }}?');">
+              <input type="hidden" name="return_month" value="{{ cal_month_str }}" />
+              <button type="submit" class="btn staff-cal-del-btn" aria-label="Delete reservation {{ e.id }}">Delete</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <div id="staffWeekView" class="staff-cal-timeline-wrap card{% if view != 'week' %} staff-cal-view-hidden{% endif %}">
+    <div id="staffWeekRoot" class="staff-cal-week-root" aria-live="polite"></div>
+  </div>
+
+  <div id="staffDayView" class="staff-cal-timeline-wrap card{% if view != 'day' %} staff-cal-view-hidden{% endif %}">
+    <div id="staffDayRoot" class="staff-cal-day-root" aria-live="polite"></div>
+  </div>
+
+  <p class="muted small">Edit opens the full request detail (pricing, email extract, notes). New entries are tagged <code>staff_calendar</code> in the source column.</p>
+</div>
+
+<dialog class="staff-cal-dialog" id="staffNewReservation" aria-labelledby="newResTitle">
+  <form method="post" action="/staff/request/new" class="staff-cal-dialog-form">
+    <h2 id="newResTitle" style="margin-top:0;">New reservation</h2>
+    <p class="muted small">Use ISO datetimes with offset or Zulu (same as the detail editor). Pricing is computed automatically.</p>
+    <input type="hidden" name="return_month_hint" value="{{ cal_month_str }}" />
+    <input type="hidden" name="return_view" value="{{ view }}" />
+    <input type="hidden" name="return_date" value="{% if view != 'month' %}{{ anchor_date_str }}{% endif %}" />
+
+    <div class="grid2">
+      <label>Name <input name="customer_name" required autocomplete="name" /></label>
+      <label>Email <input type="email" name="email" required autocomplete="email" /></label>
+      <label>Phone <input type="tel" name="phone" autocomplete="tel" placeholder="8015550100" /></label>
+      <label>Party size <input name="party_size" type="number" min="1" value="12" required /></label>
+      <label>Lanes override <input name="lanes_requested" placeholder="blank = auto from party" /></label>
+      <label>Timezone
+        <select name="timezone">
+          {% for tz in timezone_choices %}
+          <option value="{{ tz }}" {% if tz == 'America/Denver' %}selected{% endif %}>{{ tz }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Start (ISO) <input name="start_iso" required placeholder="2026-05-13T18:00:00-06:00" /></label>
+      <label>End (ISO) <input name="end_iso" required placeholder="2026-05-13T20:00:00-06:00" /></label>
+    </div>
+    <div class="checks">
+      <label class="inline"><input type="checkbox" name="force_monday_fhe" value="on" /> Monday FHE pricing flag</label>
+      <label class="inline"><input type="checkbox" name="outside_regular_hours" value="on" /> Outside-hours $75 fee</label>
+    </div>
+    <label>Internal notes <textarea name="notes" rows="2" placeholder="Desk notes"></textarea></label>
+    <label>Status
+      <select name="status">
+        {% for s in ['pending','quoted','confirmed','declined','archive','confirmed_web'] %}
+        <option value="{{ s }}" {% if s == 'confirmed' %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Reply draft <textarea name="staff_reply_draft" rows="3" placeholder="Optional — can fill in after save"></textarea></label>
+
+    <div class="row align-end staff-cal-dialog-actions">
+      <button type="button" class="btn ghost" id="closeNewReservation">Cancel</button>
+      <button type="submit" class="btn primary">Create reservation</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="application/json" id="staffCalBootstrap">{{ calendar_bootstrap | tojson }}</script>
+<script>
+(function(){
+  var dlg = document.getElementById('staffNewReservation');
+  var openBtn = document.getElementById('openNewReservation');
+  var closeBtn = document.getElementById('closeNewReservation');
+  if (openBtn && dlg && typeof dlg.showModal === 'function') {
+    openBtn.addEventListener('click', function(){ dlg.showModal(); });
+    closeBtn.addEventListener('click', function(){ dlg.close(); });
+  } else if (openBtn && dlg) {
+    openBtn.addEventListener('click', function(){ dlg.setAttribute('open', ''); });
+    closeBtn.addEventListener('click', function(){ dlg.removeAttribute('open'); });
+  }
+  {% if create_err %}
+  if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
+  else if (dlg) dlg.setAttribute('open','');
+  {% endif %}
+})();
+
+(function(){
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function toYMD(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function parseYMD(s) {
+    var p = String(s || '').split('-');
+    if (p.length !== 3) return new Date();
+    return new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+  function sundayOfWeek(d) {
+    var c = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    c.setDate(c.getDate() - c.getDay());
+    return c;
+  }
+  function fmtHour12(totalMin) {
+    var h = Math.floor(totalMin / 60);
+    var m = totalMin % 60;
+    var h12 = h % 12 || 12;
+    var ap = h < 12 ? 'AM' : 'PM';
+    return h12 + ':' + pad2(m) + ' ' + ap;
+  }
+  function addChip(parent, ev, ctx) {
+    var chip = document.createElement('div');
+    chip.className = 'staff-cal-tl-chip';
+    var main = document.createElement('a');
+    main.className = 'staff-cal-tl-chip-main';
+    main.href = '/staff/request/' + ev.id;
+    main.title = '#' + ev.id + ' · ' + ev.guest;
+    var tr = document.createElement('div');
+    tr.className = 'staff-cal-tl-chip-range';
+    tr.textContent = ev.time_range || (ev.time_label + ' –');
+    var meta = document.createElement('div');
+    meta.className = 'staff-cal-tl-chip-meta';
+    meta.textContent = '#' + ev.id + ' · ' + ev.guest + ' · ' + (ev.status || '') + ' · lanes ' + (ev.lanes != null && ev.lanes !== '' ? String(ev.lanes) : '—');
+    main.appendChild(tr);
+    main.appendChild(meta);
+    chip.appendChild(main);
+    var form = document.createElement('form');
+    form.method = 'post';
+    form.action = '/staff/request/' + ev.id + '/delete';
+    form.className = 'staff-cal-del staff-cal-tl-del';
+    form.onsubmit = function() { return confirm('Delete reservation #' + ev.id + '?'); };
+    var rm = document.createElement('input');
+    rm.type = 'hidden';
+    rm.name = 'return_month';
+    rm.value = ctx.calMonthStr || '';
+    var rv = document.createElement('input');
+    rv.type = 'hidden';
+    rv.name = 'return_view';
+    rv.value = ctx.view || 'week';
+    var rd = document.createElement('input');
+    rd.type = 'hidden';
+    rd.name = 'return_date';
+    rd.value = ctx.anchorDate || '';
+    form.appendChild(rm);
+    form.appendChild(rv);
+    form.appendChild(rd);
+    var delBtn = document.createElement('button');
+    delBtn.type = 'submit';
+    delBtn.className = 'btn staff-cal-del-btn';
+    delBtn.setAttribute('aria-label', 'Delete reservation ' + ev.id);
+    delBtn.textContent = 'Delete';
+    form.appendChild(delBtn);
+    chip.appendChild(form);
+    parent.appendChild(chip);
+  }
+  function placeEvents(track, events, openStart, openEnd, ctx) {
+    var span = Math.max(1, openEnd - openStart);
+    var gutterPct = 1.25;
+    var placed = events.map(function(ev) {
+      var sm = Math.max(openStart, +ev.start_min || 0);
+      var em = Math.min(openEnd, +ev.end_min || sm + 60);
+      if (em <= sm) em = sm + 30;
+      return { ev: ev, sm: sm, em: em };
+    });
+    placed.sort(function(a, b) {
+      if (a.sm !== b.sm) return a.sm - b.sm;
+      return a.em - b.em;
+    });
+    var colEnds = [];
+    placed.forEach(function(p) {
+      var col = -1;
+      for (var c = 0; c < colEnds.length; c++) {
+        if (colEnds[c] <= p.sm) {
+          col = c;
+          break;
+        }
+      }
+      if (col < 0) {
+        col = colEnds.length;
+        colEnds.push(p.em);
+      } else {
+        colEnds[col] = p.em;
+      }
+      p.col = col;
+    });
+    var nCols = Math.max(1, colEnds.length);
+    var colW = (100 - gutterPct * (nCols + 1)) / nCols;
+    placed.forEach(function(p) {
+      var ev = p.ev;
+      var sm = p.sm;
+      var em = p.em;
+      var blk = document.createElement('div');
+      blk.className = 'staff-cal-tl-event';
+      blk.style.boxSizing = 'border-box';
+      blk.style.top = ((sm - openStart) / span * 100) + '%';
+      blk.style.height = Math.max(6, ((em - sm) / span * 100)) + '%';
+      blk.style.left = (gutterPct + p.col * (colW + gutterPct)) + '%';
+      blk.style.width = colW + '%';
+      blk.style.right = 'auto';
+      addChip(blk, ev, ctx);
+      track.appendChild(blk);
+    });
+  }
+  function buildHourRuler(side, openStart, openEnd) {
+    var ruler = document.createElement('div');
+    ruler.className = 'staff-cal-hour-ruler';
+    for (var m = openStart; m <= openEnd; m += 60) {
+      var tick = document.createElement('div');
+      tick.className = 'staff-cal-hour-tick';
+      tick.style.top = ((m - openStart) / (openEnd - openStart) * 100) + '%';
+      var lab = document.createElement('span');
+      lab.className = 'staff-cal-hour-label';
+      lab.textContent = fmtHour12(m);
+      tick.appendChild(lab);
+      ruler.appendChild(tick);
+    }
+    side.appendChild(ruler);
+  }
+  function buildDayColumn(root, dayDate, fac, eventsAll, ctx, narrow) {
+    var iso = toYMD(dayDate);
+    var wd = dayDate.getDay();
+    var spec = fac[String(wd)] || { open: false, hours_label: '', start_min: 0, end_min: 0 };
+    var col = document.createElement('div');
+    col.className = 'staff-cal-tl-col' + (narrow ? ' staff-cal-tl-col-narrow' : '');
+    var head = document.createElement('div');
+    head.className = 'staff-cal-tl-head';
+    var wnames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    head.innerHTML = '';
+    var h1 = document.createElement('div');
+    h1.className = 'staff-cal-tl-head-dow';
+    h1.textContent = wnames[wd];
+    var h2 = document.createElement('div');
+    h2.className = 'staff-cal-tl-head-date';
+    h2.textContent = (dayDate.getMonth() + 1) + '/' + dayDate.getDate();
+    head.appendChild(h1);
+    head.appendChild(h2);
+    col.appendChild(head);
+    var body = document.createElement('div');
+    body.className = 'staff-cal-tl-body';
+    if (!spec.open) {
+      var closed = document.createElement('div');
+      closed.className = 'staff-cal-tl-closed';
+      closed.textContent = 'Closed — no public hours';
+      body.appendChild(closed);
+      col.appendChild(body);
+      root.appendChild(col);
+      return;
+    }
+    var openStart = +spec.start_min || 0;
+    var openEnd = +spec.end_min || 1200;
+    var win = document.createElement('div');
+    win.className = 'staff-cal-tl-open-window';
+    win.setAttribute(
+      'aria-label',
+      'Facility hours for this day: ' + fmtHour12(openStart) + ' through ' + fmtHour12(openEnd)
+    );
+    win.textContent = fmtHour12(openStart) + ' – ' + fmtHour12(openEnd);
+    body.appendChild(win);
+    var row = document.createElement('div');
+    row.className = 'staff-cal-tl-row';
+    var side = document.createElement('div');
+    side.className = 'staff-cal-tl-ruler-side';
+    buildHourRuler(side, openStart, openEnd);
+    var trackWrap = document.createElement('div');
+    trackWrap.className = 'staff-cal-tl-track-wrap';
+    var ticks = document.createElement('div');
+    ticks.className = 'staff-cal-tl-grid';
+    for (var t = openStart + 60; t < openEnd; t += 60) {
+      var line = document.createElement('div');
+      line.className = 'staff-cal-tl-grid-line';
+      line.style.top = ((t - openStart) / (openEnd - openStart) * 100) + '%';
+      ticks.appendChild(line);
+    }
+    trackWrap.appendChild(ticks);
+    var track = document.createElement('div');
+    track.className = 'staff-cal-tl-track';
+    var dayEvents = eventsAll.filter(function(e) { return e.date === iso; });
+    placeEvents(track, dayEvents, openStart, openEnd, ctx);
+    trackWrap.appendChild(track);
+    row.appendChild(side);
+    row.appendChild(trackWrap);
+    body.appendChild(row);
+    col.appendChild(body);
+    root.appendChild(col);
+  }
+  var bootEl = document.getElementById('staffCalBootstrap');
+  if (!bootEl) return;
+  var cfg;
+  try {
+    cfg = JSON.parse(bootEl.textContent || '{}');
+  } catch (e) {
+    return;
+  }
+  var fac = cfg.facilityByWeekday || {};
+  var events = cfg.events || [];
+  var ctx = {
+    view: cfg.view,
+    anchorDate: cfg.anchorDate,
+    calMonthStr: cfg.calMonthStr || ''
+  };
+  if (cfg.view === 'week') {
+    var wk = document.getElementById('staffWeekRoot');
+    if (!wk) return;
+    wk.innerHTML = '';
+    var anchor = parseYMD(cfg.anchorDate);
+    var sun = sundayOfWeek(anchor);
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() + i);
+      buildDayColumn(wk, d, fac, events, ctx, true);
+    }
+  } else if (cfg.view === 'day') {
+    var dr = document.getElementById('staffDayRoot');
+    if (!dr) return;
+    dr.innerHTML = '';
+    buildDayColumn(dr, parseYMD(cfg.anchorDate), fac, events, ctx, false);
+  }
+})();
+</script>
+{% endblock %}

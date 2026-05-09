@@ -1,0 +1,56 @@
+BYU Bowling reservation desk — runbook
+========================================
+
+1) python3 -m venv .venv && source .venv/bin/activate
+2) pip install -r requirements.txt
+3) Export env vars (production):
+   - SESSION_SECRET   (random string)
+   - STAFF_PASSWORD   (shared desk password)
+   - OPENAI_API_KEY   (optional — enables AI chat/SMS extraction + replies)
+   - OPENAI_MODEL     (optional, default gpt-4o-mini)
+   - DEMO_ANCHOR_DATE (optional, keeps relative-date demos deterministic)
+   - DISABLE_DEMO_LANE_SEED=1 (optional, disable fake busy-block seed)
+   - Twilio (optional, for SMS booking):
+       TWILIO_ACCOUNT_SID
+       TWILIO_AUTH_TOKEN
+       TWILIO_FROM_NUMBER
+   - Google Sheets (optional, for live lane database):
+       GOOGLE_SERVICE_ACCOUNT_JSON   (full service-account JSON as one env var)
+       OR GOOGLE_SERVICE_ACCOUNT_FILE (absolute path to that JSON key file)
+       GOOGLE_SHEETS_SPREADSHEET_ID  (optional, auto-saved after in-app creation)
+4) Launch: uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+Guest URL:  /
+Chat URL:   /chat
+Staff URL:  /staff/login   (queue + lane calendar + CSV exports)
+
+Spreadsheet-friendly lane availability export:
+  /lane-sheet.csv   (public, no login)
+  /staff/lanes_sheet.csv
+Columns:
+  Date | Time | Lane | Status | Name | Party Size
+
+Google Sheets database hookup:
+  - Staff > Google Sheets:
+      /staff/google-sheets
+  - Click "Create brand-new Google Sheet"
+  - App creates a new spreadsheet with columns:
+      Date | Time | Lane | Status | Name | Party Size
+  - Every successful chat/SMS confirm auto-syncs the latest reservation rows.
+  - Manual force sync is available from the same staff page.
+
+Twilio webhook endpoint:
+  POST /api/sms/twilio
+Webhook config:
+  - Method: POST
+  - Content type: application/x-www-form-urlencoded
+  - Set "A message comes in" to https://<your-host>/api/sms/twilio
+SMS behavior:
+  - Natural language quote + availability checks
+  - Alternative time suggestions if full
+  - "CONFIRM" finalizes booking and writes lane hold to DB
+  - Collects customer name/email in-thread before confirmation
+
+SQLite database path: ./data/reservations.db
+
+Embed the guest form on bowling.byu.edu as an iframe or link — staff keeps using /staff.

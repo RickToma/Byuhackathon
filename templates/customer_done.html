@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="card">
+  <h1>Request logged</h1>
+  <p class="lead">Your details were saved as <strong>#{{ request_id }}</strong>. Staff can open it on the desk dashboard.</p>
+  {% if email_sent %}
+    <p class="muted">A confirmation email was sent to the address you provided.</p>
+  {% else %}
+    <p class="warn">We saved your request, but the auto-email confirmation could not be sent right now.</p>
+  {% endif %}
+
+  <div class="quote {% if quote.ok %}ok{% else %}warn{% endif %}">
+    <h2>Estimated total: {{ quote.total_display }}</h2>
+    <p>{{ quote.rate_description }}</p>
+    {% if quote.subtotal_display != quote.total_display %}
+      <p class="muted">Subtotal {{ quote.subtotal_display }} + outside-hours fee {{ quote.outside_fee_display }}</p>
+    {% endif %}
+    <ul>
+      {% for w in quote.warnings %}
+        <li class="warn">{{ w }}</li>
+      {% endfor %}
+      {% for b in quote.blockers %}
+        <li class="bad">{{ b }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <p>
+    Next step: staff will confirm against the lane calendar and reply from <strong>byubowling@byu.edu</strong>.
+    If anything looks off, mention request #{{ request_id }}.
+  </p>
+  <a class="btn" href="/">Submit another</a>
+</section>
+{% endblock %}

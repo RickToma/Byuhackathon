@@ -1,0 +1,165 @@
+{# Set before include: embed_mode (bool), show_tips (bool), tips_include_staff_link (bool, optional), has_openai (bool) #}
+
+<div class="chat-layout{% if not show_tips %} single-col-chat{% endif %}{% if embed_mode %} embed-chat-shell{% endif %}">
+  <div class="chat-pane">
+    {% if not embed_mode %}
+    <section class="card hero chat-intro">
+      <h1>Chat with the reservation assistant</h1>
+      <p class="lead">
+        Describe your outing in plain language — we combine AI understanding with structured pricing aligned to bowling.byu.edu.
+      </p>
+      {% if not has_openai %}
+        <p class="muted small">Running without OpenAI keys — a built-in fallback still parses common phrases.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <div id="log" class="chat-log"></div>
+
+    {% if embed_mode %}
+    <p class="small muted">Times use <strong>U.S. Mountain</strong> (Provo).</p>
+    {% endif %}
+
+    <form id="composer" class="row align-end">
+      <textarea id="msg" rows="2"
+        placeholder="{% if embed_mode %}e.g. 12 guests Saturday at 6pm for two hours{% else %}Ask or book…{% endif %}"
+        required></textarea>
+      <button class="btn primary" type="submit">Send</button>
+    </form>
+
+    {% if not embed_mode %}
+    <div class="tz-row small muted">
+      <label class="inline" style="align-items:center;">
+        Timezone
+        <select id="tz" style="width:auto; min-width: 10rem; margin-top:0; margin-left:0.5rem;">
+          <option value="America/Denver">Mountain</option>
+          <option value="America/Los_Angeles">Pacific</option>
+          <option value="America/Chicago">Central</option>
+          <option value="America/New_York">Eastern</option>
+        </select>
+      </label>
+    </div>
+    {% endif %}
+
+    <div id="proposal" class="proposal hidden card inner">
+      <h3>Confirm tentative hold</h3>
+      <p class="muted small">Totals are recomputed server-side before we block lanes.</p>
+      <label>Name <input id="cname" autocomplete="name" /></label>
+      <label>Email <input id="cemail" type="email" autocomplete="email" /></label>
+      <label>Phone <input id="cphone" autocomplete="tel" /></label>
+      <button class="btn primary" type="button" id="confirmBtn" disabled>Confirm hold</button>
+      <pre id="confirmResult" class="result"></pre>
+    </div>
+  </div>
+
+  {% if show_tips %}
+  <aside class="card tips">
+    <h3>Examples</h3>
+    <ol class="small">
+      <li>“How many people fit per lane?”</li>
+      <li>“Do shoes come with a reservation?”</li>
+      <li>“12 people Saturday 8pm for two hours.”</li>
+      {% if tips_include_staff_link %}
+      <li>Staff queue: <a href="/staff/login">Desk login</a></li>
+      {% endif %}
+    </ol>
+  </aside>
+  {% endif %}
+</div>
+
+{% if embed_mode %}
+<select id="tz" class="hidden" aria-hidden="true">
+  <option value="America/Denver" selected>Mountain</option>
+</select>
+{% endif %}
+
+<script>
+(function(){
+  var log = document.getElementById('log');
+  var form = document.getElementById('composer');
+  var input = document.getElementById('msg');
+  var tzSel = document.getElementById('tz');
+  var proposal = document.getElementById('proposal');
+  var confirmBtn = document.getElementById('confirmBtn');
+  var stubStore = { raw: null };
+  var msgs = [];
+
+  function esc(s){ return s.replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); }); }
+  function lightMd(md){
+    return esc(md).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br/>');
+  }
+  function bubble(role, md){
+    var div = document.createElement('div');
+    div.className = 'bubble ' + role;
+    div.innerHTML = lightMd(md);
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  bubble('assistant', {% if embed_mode %}
+    "**BYU Bowling & Games Center** — Tell us how many guests you expect and when you’d like to bowl. You can also ask about shoes, lane minimums, or party policies."
+  {% else %}
+    "**BYU Bowling assistant** — Hi! Tell me headcount + day/time, or ask policy questions."
+  {% endif %}
+  );
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    var text = input.value.trim();
+    if(!text) return;
+    input.value = '';
+    bubble('user', text);
+    msgs.push({ role:'user', content:text });
+    proposal.classList.add('hidden');
+    confirmBtn.disabled = true;
+    stubStore.raw = null;
+    try{
+      var res = await fetch('/api/chat', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ messages: msgs, timezone: tzSel.value })
+      });
+      if(!res.ok){ throw new Error(await res.text()); }
+      var data = await res.json();
+      msgs.push({ role:'assistant', content: data.reply_markdown });
+      bubble('assistant', data.reply_markdown);
+      if(data.can_confirm && data.confirmation_stub){
+        proposal.classList.remove('hidden');
+        confirmBtn.disabled = false;
+        stubStore.raw = data.confirmation_stub;
+      }
+    }catch(err){
+      bubble('assistant', 'Something went wrong — ' + err.message);
+      msgs.pop();
+    }
+  });
+
+  confirmBtn.addEventListener('click', async function(){
+    var name = document.getElementById('cname').value.trim();
+    var email = document.getElementById('cemail').value.trim();
+    var phone = document.getElementById('cphone').value.trim();
+    if(!name||!email || !stubStore.raw){ alert('Need name & email'); return;}
+    var proposalObj;
+    try{ proposalObj = JSON.parse(stubStore.raw);}catch(_){ alert('Stale session'); return;}
+    document.getElementById('confirmResult').textContent = 'Working…';
+    try{
+      var res = await fetch('/api/confirm', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          proposal: proposalObj,
+          customer_name:name,
+          email: email,
+          phone: phone
+        })
+      });
+      var data = await res.json();
+      if(!res.ok){ throw new Error(JSON.stringify(data)); }
+      document.getElementById('confirmResult').textContent =
+        data.confirmation_text + '\n\nHold #' + data.reservation_id;
+    }catch(err){
+      document.getElementById('confirmResult').textContent = String(err.message||err);
+    }
+  });
+})();
+</script>
